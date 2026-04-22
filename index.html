@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{margin:0;padding:0;background:#111820}
+.app{background:#111820;font-family:Arial,sans-serif;color:#ddd;border-radius:12px;overflow:hidden;position:relative;height:700px;display:flex;flex-direction:column}
+.main{transition:margin-right .3s;overflow-y:auto;flex:1;min-height:0}
+.main.shifted{margin-right:440px}
+.topnav{background:#0d0d2e;border-bottom:1px solid #2d2870;padding:10px 14px;display:flex;align-items:center;gap:8px;flex-shrink:0;position:sticky;top:0;z-index:20}
+.nav-logo{font-size:13px;font-weight:700;color:#CECBF6}
+.nav-sub{font-size:10px;color:#4a7a65}
+.nr{margin-left:auto;display:flex;align-items:center;gap:8px}
+.enq-badge{background:#2a0f0f;border:1px solid #E24B4A;border-radius:20px;padding:4px 10px;font-size:10px;font-weight:700;color:#E24B4A;cursor:pointer;display:flex;align-items:center;gap:5px}
+.enq-dot{width:6px;height:6px;border-radius:50%;background:#E24B4A;animation:bl 1s infinite}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.2}}
+.body{padding:12px 14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
+.kpi{background:#0d0d2e;border:1px solid #2d2870;border-radius:8px;padding:9px 11px;cursor:pointer;transition:border-color .15s}
+.kpi:hover{border-color:#7F77DD}
+.kn{font-size:20px;font-weight:700;line-height:1;margin-bottom:2px}
+.kl{font-size:10px;font-weight:700;color:#ddd;margin-bottom:1px}
+.kd{font-size:9px;color:#4a7a65}
+.kh{font-size:9px;color:#7F77DD;margin-top:3px}
+.tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.tab{padding:5px 9px;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer;border:1px solid #2d2870;background:#0d0d2e;color:#4a7a65;transition:all .15s;white-space:nowrap}
+.tab.active{background:#1e1a50;border-color:#534AB7;color:#CECBF6}
+.tab.g{border-color:#1a3d2e}
+.tab.g.active{background:#0a3028;border-color:#1D9E75;color:#9FE1CB}
+.tc{font-size:8px;padding:1px 4px;border-radius:4px;margin-left:2px;background:#1a1a2e;color:#4a7a65}
+.tab.active .tc{background:#534AB7;color:#EEEDFE}
+.tab.g.active .tc{background:#1D9E75;color:#0a3028}
+.panel{display:none}.panel.active{display:block}
+/* COMMON */
+.card{background:#0d0d2e;border:1px solid #2d2870;border-radius:8px;padding:10px 12px}
+.ct{font-size:10px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.trow{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:5px;margin-bottom:4px;cursor:pointer;transition:filter .15s}
+.trow:hover{filter:brightness(1.15)}
+.trow:last-child{margin-bottom:0}
+.tp1{background:#1a0808;border:1px solid #4a1515}
+.tp2{background:#120d00;border:1px solid #3a2800}
+.tok{background:#0a0d1e;border:1px solid #2d2870}
+.tdot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.ti{flex:1}
+.tn{font-size:11px;color:#ddd;font-weight:700}
+.td{font-size:9px;color:#4a7a65;margin-top:1px}
+.badge{font-size:9px;font-weight:700;padding:2px 6px;border-radius:5px;white-space:nowrap}
+.bg{background:#0a3028;color:#1D9E75;border:1px solid #1D9E75}
+.ba{background:#2a1800;color:#EF9F27;border:1px solid #EF9F27}
+.br{background:#2a0f0f;color:#E24B4A;border:1px solid #E24B4A}
+.bp{background:#1e1a50;color:#AFA9EC;border:1px solid #7F77DD}
+.bgr{background:#1a1a2e;color:#888;border:1px solid #333}
+.arow{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:5px;margin-bottom:4px;cursor:pointer;transition:filter .15s}
+.arow:hover{filter:brightness(1.1)}
+.arow:last-child{margin-bottom:0}
+.ap1{background:#1a0808;border:1px solid #4a1515}
+.ap2{background:#120d00;border:1px solid #3a2800}
+.at{flex:1;font-size:10px;line-height:1.4}
+.ap1 .at{color:#F09595}.ap2 .at{color:#FAC775}
+/* HOME LAYOUT */
+.hg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.z4{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.z4c{background:#0d0d2e;border:1px solid #2d2870;border-radius:8px;padding:9px 11px}
+.z4t{font-size:10px;font-weight:700;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid #2d2870;display:flex;justify-content:space-between}
+.srow{display:flex;align-items:center;gap:5px;padding:4px 6px;background:#0a0d1e;border-radius:4px;margin-bottom:3px;cursor:pointer;border:1px solid transparent;transition:border-color .15s}
+.srow:hover{border-color:#534AB7}
+.sg{font-size:9px;font-weight:700;color:#CECBF6;width:72px;flex-shrink:0}
+.st{flex:1;height:3px;background:#2d2870;border-radius:2px}
+.sf{height:3px;border-radius:2px}
+.sn{font-size:10px;font-weight:700;width:16px;text-align:right;flex-shrink:0}
+.wi{display:flex;align-items:center;gap:5px;padding:4px 6px;background:#0a0d1e;border-radius:4px;margin-bottom:3px;cursor:pointer;border:1px solid transparent;transition:border-color .15s}
+.wi:hover{border-color:#534AB7}
+.widot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.wii{flex:1}
+.win{font-size:10px;font-weight:700;color:#ddd}
+.wid{font-size:8px;color:#4a7a65}
+/* STAGE CARDS */
+.gc{background:#0d0d2e;border:1px solid #2d2870;border-radius:8px;margin-bottom:6px;overflow:hidden}
+.gh{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;transition:background .15s}
+.gh:hover{background:#150d30}
+.gi{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;flex-shrink:0;text-align:center;line-height:1.2}
+.gn{font-size:11px;font-weight:700;color:#ddd}
+.gd{font-size:9px;color:#4a7a65;margin-top:1px}
+.gr{display:flex;align-items:center;gap:7px}
+.gct{font-size:16px;font-weight:700;min-width:18px;text-align:center}
+.gw{width:50px}
+.gt{height:3px;background:#2d2870;border-radius:2px}
+.gf{height:3px;border-radius:2px}
+.gp{font-size:8px;color:#4a7a65;margin-top:1px;text-align:right}
+.gch{color:#4a7a65;font-size:10px;transition:transform .2s}
+.gc.open .gch{transform:rotate(180deg)}
+.gb{display:none;border-top:1px solid #2d2870;padding:9px 12px}
+.gc.open .gb{display:block}
+.echip{background:#0a0d1e;border:1px solid #2d2870;border-radius:6px;padding:7px 9px;cursor:pointer;margin-bottom:4px;display:flex;align-items:center;gap:8px;transition:border-color .15s}
+.echip:hover{border-color:#534AB7}
+.echip:last-child{margin-bottom:0}
+.ec-info{flex:1}
+.ec-name{font-size:11px;font-weight:700;color:#ddd}
+.ec-detail{font-size:9px;color:#4a7a65;margin-top:1px}
+.gft{font-size:9px;color:#4a7a65;padding-top:5px;border-top:1px solid #2d2870;margin-top:5px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:5px}
+.hchip{background:#0a0d1e;border:1px solid #2d2870;border-radius:6px;padding:7px 9px;cursor:pointer;transition:border-color .15s}
+.hchip:hover{border-color:#1D9E75}
+.hcn{font-size:11px;font-weight:700;color:#ddd;margin-bottom:1px}
+.hcd{font-size:9px;color:#4a7a65;line-height:1.4}
+.hcb{display:inline-block;font-size:8px;font-weight:700;padding:1px 5px;border-radius:4px;margin-top:3px}
+/* DRAWER */
+.drawer{position:absolute;top:0;right:-440px;width:440px;height:100%;background:#0d0d2e;border-left:1.5px solid #534AB7;transition:right .3s;overflow-y:auto;z-index:50;display:flex;flex-direction:column}
+.drawer.open{right:0}
+.dhead{background:#1e1a50;padding:10px 13px;border-bottom:1px solid #2d2870;position:sticky;top:0;z-index:10;flex-shrink:0}
+.dhtop{display:flex;align-items:center;gap:7px;margin-bottom:3px}
+.dhname{font-size:13px;font-weight:700;color:#CECBF6;flex:1}
+.dhclose{width:26px;height:26px;border-radius:5px;background:#2d2870;border:none;color:#CECBF6;font-size:13px;cursor:pointer;font-family:Arial,sans-serif}
+.dhstage{font-size:9px;color:#4a7a65}
+.sbadge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:7px;display:inline-block;margin-left:5px}
+.dtabs{display:flex;border-bottom:1px solid #2d2870;background:#0a0d1e;overflow-x:auto;flex-shrink:0}
+.dtab{padding:7px 8px;font-size:9px;font-weight:700;color:#4a7a65;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;flex-shrink:0}
+.dtab.active{color:#CECBF6;border-bottom-color:#534AB7}
+.dpanel{display:none;padding:12px;overflow-y:auto}
+.dpanel.active{display:block}
+/* DRAWER CONTENT */
+.pf{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #2d2870;font-size:10px}
+.pf:last-child{border-bottom:none}
+.pfl{color:#4a7a65;flex-shrink:0;width:130px}.pfr{color:#ddd;font-weight:700;text-align:right;flex:1}
+.sh{font-size:9px;font-weight:700;color:#CECBF6;text-transform:uppercase;letter-spacing:.4px;margin:10px 0 6px;padding-bottom:3px;border-bottom:1px solid #2d2870}
+.abtn{display:block;width:100%;padding:8px;border-radius:6px;font-size:10px;font-weight:700;border:none;cursor:pointer;font-family:Arial,sans-serif;margin-top:6px;text-align:center}
+.a-p{background:#534AB7;color:#EEEDFE}.a-p:hover{background:#4a42a0}
+.a-g{background:#1D9E75;color:#0a3028}.a-g:hover{background:#1a8a65}
+.a-r{background:#E24B4A;color:#fff}
+.qi{margin-bottom:8px}
+.ql{font-size:10px;font-weight:700;color:#ddd;margin-bottom:3px}
+.qnote{font-size:8px;color:#4a7a65;margin-bottom:3px;font-style:italic}
+.qin{width:100%;background:#0a0d1e;border:1px solid #2d2870;border-radius:5px;padding:6px 8px;font-size:10px;color:#ddd;font-family:Arial,sans-serif;resize:none}
+.qin:focus{outline:none;border-color:#534AB7}
+.qopts{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+.qo{padding:4px 8px;border-radius:4px;font-size:9px;font-weight:700;background:#0a0d1e;border:1px solid #2d2870;color:#888;cursor:pointer}
+.qo:hover{border-color:#534AB7;color:#CECBF6}
+.qo.sel{background:#1e1a50;border-color:#534AB7;color:#CECBF6}
+.cb-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:3px}
+.cb{display:flex;align-items:center;gap:5px;padding:4px 7px;background:#0a0d1e;border:1px solid #2d2870;border-radius:4px;font-size:9px;color:#aaa;cursor:pointer}
+.cb.sel{background:#1e1a50;border-color:#534AB7;color:#CECBF6}
+.cbbox{width:11px;height:11px;border-radius:2px;border:1.5px solid #4a7a65;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:8px}
+.cb.sel .cbbox{background:#534AB7;border-color:#534AB7;color:#fff}
+.verdicts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:4px}
+.vbtn{padding:7px;border-radius:6px;font-size:10px;font-weight:700;border:2px solid transparent;cursor:pointer;font-family:Arial,sans-serif;text-align:center}
+.vg{background:#0a3028;color:#1D9E75;border-color:#1D9E75}
+.va{background:#2a1800;color:#EF9F27;border-color:#EF9F27}
+.vr{background:#2a0f0f;color:#E24B4A;border-color:#E24B4A}
+.clrow{display:flex;align-items:center;gap:7px;padding:6px 8px;background:#0a0d1e;border:1px solid #2d2870;border-radius:5px;font-size:10px;color:#aaa;cursor:pointer;margin-bottom:4px;transition:all .15s}
+.clrow.done{background:#1e1a50;border-color:#534AB7;color:#CECBF6}
+.clrow:hover{border-color:#534AB7}
+.clbox{width:13px;height:13px;border-radius:2px;border:1.5px solid #4a7a65;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:8px}
+.clrow.done .clbox{background:#534AB7;border-color:#534AB7;color:#fff}
+.qprog{margin-bottom:10px}
+.qptop{display:flex;justify-content:space-between;font-size:9px;color:#4a7a65;margin-bottom:4px}
+.qpbar{height:4px;background:#2d2870;border-radius:2px}
+.qpfill{height:4px;border-radius:2px;background:#534AB7;transition:width .3s}
+.secpips{display:flex;gap:3px;margin-top:4px}
+.spp{flex:1;height:3px;border-radius:2px;background:#2d2870}
+.spp.done{background:#534AB7}
+.spp.active{background:#EF9F27}
+.qsec{display:none}.qsec.active{display:block}
+.qnav{display:flex;gap:6px;margin-top:12px;padding-top:8px;border-top:1px solid #2d2870}
+.qbp{flex:1;padding:7px;background:#1a1a2e;border:1px solid #444;border-radius:5px;color:#888;font-size:10px;font-weight:700;cursor:pointer;font-family:Arial,sans-serif}
+.qbn{flex:2;padding:7px;background:#534AB7;border:none;border-radius:5px;color:#EEEDFE;font-size:10px;font-weight:700;cursor:pointer;font-family:Arial,sans-serif}
+.qbn:hover{background:#4a42a0}
+.qbs{flex:2;padding:7px;background:#1D9E75;border:none;border-radius:5px;color:#0a3028;font-size:10px;font-weight:700;cursor:pointer;font-family:Arial,sans-serif}
+/* MSG TEMPLATES */
+.msg-tmpl{border-radius:6px;padding:9px 11px;font-size:10px;line-height:1.7;margin-bottom:6px;position:relative}
+.mt-emp{background:#1e1a50;border:1px solid #534AB7;color:#CECBF6}
+.mt-hlp{background:#0a3028;border:1px solid #1D9E75;color:#9FE1CB}
+.copy-btn{position:absolute;top:5px;right:5px;padding:2px 7px;border:none;border-radius:4px;font-size:8px;font-weight:700;cursor:pointer;font-family:Arial,sans-serif}
+.cp-p{background:#534AB7;color:#EEEDFE}
+.cp-g{background:#1D9E75;color:#0a3028}
+.party-label{font-size:10px;font-weight:700;margin-bottom:5px;display:flex;align-items:center;gap:6px}
+.status-row{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:5px}
+.sl{font-size:9px;color:#4a7a65;flex-shrink:0}
+.so{padding:3px 8px;border-radius:4px;font-size:9px;font-weight:700;background:#0a0d1e;border:1px solid #2d2870;color:#888;cursor:pointer}
+.so:hover{border-color:#534AB7}
+.so.sg-g{background:#0a3028;border-color:#1D9E75;color:#1D9E75}
+.so.sg-a{background:#2a1800;border-color:#EF9F27;color:#EF9F27}
+.so.sg-r{background:#2a0f0f;border-color:#E24B4A;color:#E24B4A}
+.urgent-box{background:#1a0808;border:1px solid #E24B4A;border-radius:5px;padding:6px 9px;font-size:9px;color:#F09595;margin-bottom:8px}
+.info-box{background:#0a3028;border:1px solid #1D9E75;border-radius:5px;padding:6px 9px;font-size:9px;color:#9FE1CB;margin-bottom:8px}
+.amber-box{background:#2a1800;border:1px solid #EF9F27;border-radius:5px;padding:6px 9px;font-size:9px;color:#FAC775;margin-bottom:8px}
+/* SCORECARD */
+.tier-box{background:#0d0d2e;border:1px solid #2d2870;border-radius:7px;padding:10px 12px;margin-bottom:7px}
+.tier-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.tier-title{font-size:11px;font-weight:700;color:#CECBF6}
+.tier-score{font-size:18px;font-weight:700;color:#7F77DD}
+.crit{margin-bottom:8px}
+.crit-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-bottom:4px}
+.crit-label{font-size:10px;font-weight:700;color:#ddd;flex:1}
+.crit-pts{font-size:10px;font-weight:700;color:#7F77DD;white-space:nowrap}
+.sopts{display:flex;flex-direction:column;gap:3px}
+.sopt{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;background:#0a0d1e;border:1px solid #2d2870;border-radius:4px;cursor:pointer;transition:all .15s}
+.sopt:hover{border-color:#534AB7}
+.sopt.sel{background:#1e1a50;border-color:#534AB7}
+.sopt-text{font-size:9px;color:#aaa}
+.sopt.sel .sopt-text{color:#CECBF6}
+.sopt-pts{font-size:9px;font-weight:700;color:#7F77DD}
+.total-card{background:#1e1a50;border:1px solid #534AB7;border-radius:7px;padding:11px 13px;margin-bottom:8px}
+.tc-row{display:flex;align-items:center;gap:10px}
+.tc-tiers{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;flex:1}
+.tc-tier{text-align:center;background:#0a0d1e;border-radius:5px;padding:6px}
+.tc-tl{font-size:8px;color:#4a7a65;margin-bottom:1px}
+.tc-ts{font-size:16px;font-weight:700}
+.tc-total-num{font-size:28px;font-weight:700}
+.tc-result{text-align:center;min-width:90px;padding:8px;border-radius:7px}
+/* CI MILESTONES */
+.ms-bar{display:flex;gap:0;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.ms{background:#0d0d2e;border:1px solid #2d2870;padding:7px 9px;flex-shrink:0;min-width:72px;text-align:center;position:relative;cursor:pointer;transition:all .15s}
+.ms:first-child{border-radius:6px 0 0 6px}
+.ms:last-child{border-radius:0 6px 6px 0}
+.ms:hover{background:#1e1a50}
+.ms.done{background:#0a3028;border-color:#1D9E75}
+.ms.ov{background:#1a0808;border-color:#E24B4A}
+.ms.due{background:#2a1800;border-color:#EF9F27}
+.ms-n{font-size:9px;font-weight:700;margin-bottom:1px}
+.ms-d{font-size:8px;color:#4a7a65;margin-bottom:2px}
+.ms-s{font-size:8px;font-weight:700;padding:1px 4px;border-radius:3px;display:inline-block}
+.ms-arr{color:#534AB7;font-size:11px;padding:0 2px;flex-shrink:0;align-self:center}
+/* CI CARDS */
+.ci-card{background:#0d0d2e;border:1px solid #2d2870;border-radius:7px;margin-bottom:6px;overflow:hidden}
+.ci-card.ov{border-color:#E24B4A}
+.ci-card.due{border-color:#EF9F27}
+.ci-card.done{border-color:#1D9E75;opacity:.75}
+.ci-head{display:flex;align-items:center;gap:8px;padding:9px 11px;cursor:pointer}
+.ci-head:hover{background:#150d30}
+.ci-icon{width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;text-align:center;line-height:1.2}
+.ci-info{flex:1}
+.ci-name{font-size:11px;font-weight:700;color:#ddd}
+.ci-desc{font-size:9px;color:#4a7a65;margin-top:1px}
+.ci-body{display:none;border-top:1px solid #2d2870;padding:11px}
+.ci-card.open .ci-body{display:block}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="main" id="main">
+    <div class="topnav">
+      <div><div class="nav-logo">Guardian Angel · Sales</div><div class="nav-sub">Singapore · Welcome, Sarah</div></div>
+      <div class="nr">
+        <div class="enq-badge" onclick="openCase('tan')"><div class="enq-dot"></div>New enquiry <span style="background:#E24B4A;color:#fff;border-radius:8px;padding:1px 5px;font-size:9px;margin-left:2px">1</span></div>
+        <div style="font-size:10px;color:#4a7a65;text-align:right">Fri 18 Apr 2026<br><span style="color:#7F77DD;font-weight:700">Live</span></div>
+      </div>
+    </div>
+    <div class="body">
+      <!-- KPIs -->
+      <div class="kpis">
+        <div class="kpi" onclick="showTab('employer')"><div class="kn" style="color:#7F77DD">12</div><div class="kl">Active employer cases</div><div class="kd">Enquiry through contract</div><div class="kh">↓ View pipeline</div></div>
+        <div class="kpi" onclick="showTab('helpers')"><div class="kn" style="color:#9FE1CB">9</div><div class="kl">Helpers ready to match</div><div class="kd">Gate 5, no flags</div><div class="kh">↓ See helpers</div></div>
+        <div class="kpi" onclick="showTab('interviews')"><div class="kn" style="color:#AFA9EC">3</div><div class="kl">Interviews this week</div><div class="kd">Employer–helper scheduled</div><div class="kh">↓ View schedule</div></div>
+        <div class="kpi" onclick="showTab('alerts')"><div class="kn" style="color:#E24B4A">5</div><div class="kl">Need action today</div><div class="kd">Overdue or flagged</div><div class="kh">↓ Jump to alerts</div></div>
+      </div>
+      <!-- TABS -->
+      <div class="tabs">
+        <div class="tab active" id="tab-home" onclick="showTab('home')">Home <span class="tc">Today</span></div>
+        <div class="tab" id="tab-employer" onclick="showTab('employer')">Employer pipeline <span class="tc">12</span></div>
+        <div class="tab" id="tab-interviews" onclick="showTab('interviews')">Interviews <span class="tc">3</span></div>
+        <div class="tab" id="tab-matching" onclick="showTab('matching')">Matching <span class="tc">2</span></div>
+        <div class="tab" id="tab-contracts" onclick="showTab('contracts')">Contracts <span class="tc">2</span></div>
+        <div class="tab" id="tab-postdep" onclick="showTab('postdep')">Post-deployment <span class="tc" style="background:#EF9F27;color:#2a1800">4 due</span></div>
+        <div class="tab g" id="tab-helpers" onclick="showTab('helpers')">Helpers <span class="tc">9</span></div>
+        <div class="tab" id="tab-alerts" onclick="showTab('alerts')">Alerts <span class="tc" style="background:#E24B4A;color:#fff">5</span></div>
+      </div>
+
+      <!-- ═══ HOME ═══ -->
+      <div class="panel active" id="panel-home">
+        <div class="hg">
+          <div class="card">
+            <div class="ct" style="color:#EF9F27">Today's tasks</div>
+            <div class="trow tp1" onclick="openCase('tan')"><div class="tdot" style="background:#E24B4A"></div><div class="ti"><div class="tn">New enquiry — Tan Wei Ling</div><div class="td">2hrs 14min unanswered · Reply now</div></div><div class="badge br">P1</div></div>
+            <div class="trow tp1" onclick="openCase('lim')"><div class="tdot" style="background:#E24B4A"></div><div class="ti"><div class="tn">Match report overdue — Lim Boon Keng</div><div class="td">Consultation passed yesterday · Not sent</div></div><div class="badge br">P1</div></div>
+            <div class="trow tp2" onclick="openCase('rajan')"><div class="tdot" style="background:#EF9F27"></div><div class="ti"><div class="tn">Day 7 check-in — Rajan Pillai</div><div class="td">1 day overdue · Send today</div></div><div class="badge ba">P2</div></div>
+            <div class="trow tp2" onclick="openCase('wong')"><div class="tdot" style="background:#EF9F27"></div><div class="ti"><div class="tn">Confirm interview — Wong Fei Hong</div><div class="td">Thu 2pm · Employer unconfirmed</div></div><div class="badge ba">P2</div></div>
+            <div class="trow tok" onclick="openHelper('siti_g3')"><div class="tdot" style="background:#1D9E75"></div><div class="ti"><div class="tn">Gate 3 — Siti Nurhaliza</div><div class="td">Mon 11:00am · Read G2 handover first</div></div><div class="badge bp">Mon</div></div>
+            <div class="trow tok" onclick="showTab('interviews')"><div class="tdot" style="background:#7F77DD"></div><div class="ti"><div class="tn">Interview — Sarah Abdullah + Dewi Lestari</div><div class="td">Wed 3:00pm · Both confirmed</div></div><div class="badge bp">Wed</div></div>
+          </div>
+          <div class="card">
+            <div class="ct" style="color:#E24B4A">Alerts <span style="font-size:9px;color:#4a7a65">5 open</span></div>
+            <div class="arow ap1" onclick="openCase('tan')"><div class="tdot" style="background:#E24B4A;flex-shrink:0"></div><div class="at"><b>Tan Wei Ling</b> — enquiry unanswered 2h 14m</div><div class="badge br" style="margin-left:5px">P1</div></div>
+            <div class="arow ap1" onclick="openCase('lim')"><div class="tdot" style="background:#E24B4A;flex-shrink:0"></div><div class="at"><b>Lim Boon Keng</b> — match report overdue 1 day</div><div class="badge br" style="margin-left:5px">P1</div></div>
+            <div class="arow ap2" onclick="openCase('rajan')"><div class="tdot" style="background:#EF9F27;flex-shrink:0"></div><div class="at"><b>Rajan Pillai</b> — Day 7 check-in 1 day late</div><div class="badge ba" style="margin-left:5px">P2</div></div>
+            <div class="arow ap2" onclick="openCase('wong')"><div class="tdot" style="background:#EF9F27;flex-shrink:0"></div><div class="at"><b>Wong Fei Hong</b> — interview Thu unconfirmed</div><div class="badge ba" style="margin-left:5px">P2</div></div>
+            <div class="arow ap2" onclick="openCase('chan')"><div class="tdot" style="background:#EF9F27;flex-shrink:0"></div><div class="at"><b>Chan Mei Ling</b> — case stale 4 days</div><div class="badge ba" style="margin-left:5px">P2</div></div>
+          </div>
+        </div>
+        <div class="z4">
+          <div class="z4c">
+            <div class="z4t" style="color:#CECBF6">Pipeline <span style="font-size:9px;color:#4a7a65">12</span></div>
+            <div class="srow" onclick="showTab('employer')"><div class="sg">Enquiry</div><div class="st"><div class="sf" style="width:25%;background:#E24B4A"></div></div><div class="sn" style="color:#E24B4A">3</div></div>
+            <div class="srow" onclick="showTab('employer')"><div class="sg">Consultation</div><div class="st"><div class="sf" style="width:17%;background:#7F77DD"></div></div><div class="sn" style="color:#7F77DD">2</div></div>
+            <div class="srow" onclick="showTab('matching')"><div class="sg">Matching</div><div class="st"><div class="sf" style="width:17%;background:#EF9F27"></div></div><div class="sn" style="color:#EF9F27">2</div></div>
+            <div class="srow" onclick="showTab('interviews')"><div class="sg">Interview</div><div class="st"><div class="sf" style="width:17%;background:#7F77DD"></div></div><div class="sn" style="color:#7F77DD">2</div></div>
+            <div class="srow" onclick="showTab('contracts')"><div class="sg">Contract</div><div class="st"><div class="sf" style="width:17%;background:#7F77DD"></div></div><div class="sn" style="color:#7F77DD">2</div></div>
+            <div class="srow" onclick="showTab('postdep')"><div class="sg">Post-dep</div><div class="st"><div class="sf" style="width:8%;background:#1D9E75"></div></div><div class="sn" style="color:#1D9E75">8</div></div>
+          </div>
+          <div class="z4c">
+            <div class="z4t" style="color:#AFA9EC">Interviews this week <span style="font-size:9px;color:#4a7a65">3</span></div>
+            <div class="wi" onclick="openCase('wong')"><div class="widot" style="background:#EF9F27"></div><div class="wii"><div class="win">Wong + Nani Kusuma</div><div class="wid">Thu 2pm · Unconfirmed</div></div><div class="badge ba">Thu</div></div>
+            <div class="wi" onclick="showTab('interviews')"><div class="widot" style="background:#7F77DD"></div><div class="wii"><div class="win">Sarah + Dewi Lestari</div><div class="wid">Wed 3pm · Confirmed</div></div><div class="badge bp">Wed</div></div>
+            <div class="wi" onclick="showTab('interviews')"><div class="widot" style="background:#1D9E75"></div><div class="wii"><div class="win">Priya + Wulan Sari</div><div class="wid">Fri 10am · Confirmed</div></div><div class="badge bg">Fri</div></div>
+          </div>
+          <div class="z4c">
+            <div class="z4t" style="color:#9FE1CB">Check-ins due today <span style="font-size:9px;color:#4a7a65">4</span></div>
+            <div class="wi" onclick="openCase('rajan')"><div class="widot" style="background:#E24B4A"></div><div class="wii"><div class="win">Rajan Pillai</div><div class="wid">Day 7 · Overdue</div></div><div class="badge br">Overdue</div></div>
+            <div class="wi" onclick="showTab('postdep')"><div class="widot" style="background:#EF9F27"></div><div class="wii"><div class="win">Sarah Abdullah</div><div class="wid">Day 3 · Due today</div></div><div class="badge ba">Today</div></div>
+            <div class="wi" onclick="showTab('postdep')"><div class="widot" style="background:#EF9F27"></div><div class="wii"><div class="win">Wong Fei Hong</div><div class="wid">Month 3 · Due today</div></div><div class="badge ba">Today</div></div>
+            <div class="wi" onclick="showTab('postdep')"><div class="widot" style="background:#7F77DD"></div><div class="wii"><div class="win">Priya Nair</div><div class="wid">Month 9 · Due Fri</div></div><div class="badge bp">Fri</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ EMPLOYER PIPELINE ═══ -->
+      <div class="panel" id="panel-employer">
+        <div class="gc" id="ge-enq">
+          <div class="gh" onclick="toggleG('ge-enq')"><div class="gi" style="background:#2a0f0f;color:#E24B4A">ENQ</div><div style="flex:1"><div class="gn">Enquiry — reply within 2 hours</div><div class="gd">New contacts · SOP: reply same day without fail</div></div><div class="gr"><div class="gct" style="color:#E24B4A">3</div><div class="gw"><div class="gt"><div class="gf" style="width:25%;background:#E24B4A"></div></div><div class="gp">3 of 12</div></div><div class="gch">▼</div></div></div>
+          <div class="gb">
+            <div class="echip" onclick="openCase('tan')"><div class="tdot" style="background:#E24B4A"></div><div class="ec-info"><div class="ec-name">Tan Wei Ling</div><div class="ec-detail">WhatsApp · 2h 14m ago · First-time employer</div></div><div class="badge br">Reply now</div></div>
+            <div class="echip" onclick="openCase('chen')"><div class="tdot" style="background:#EF9F27"></div><div class="ec-info"><div class="ec-name">Chen Li Fang</div><div class="ec-detail">Website · 45 min ago</div></div><div class="badge ba">Reply soon</div></div>
+            <div class="echip" onclick="openCase('kumar')"><div class="tdot" style="background:#1D9E75"></div><div class="ec-info"><div class="ec-name">Kumar Rajesh</div><div class="ec-detail">Referral · Just now · Elderly care</div></div><div class="badge bg">New</div></div>
+            <div class="gft">Rule: Reply within 2 hours. Tap employer → open case → use reply template.</div>
+          </div>
+        </div>
+        <div class="gc" id="ge-cons">
+          <div class="gh" onclick="toggleG('ge-cons')"><div class="gi" style="background:#1e1a50;color:#AFA9EC">CONS</div><div style="flex:1"><div class="gn">Consultation — full employer form</div><div class="gd">5 sections · Duties, household, living conditions, attitude · Green/Amber/Red verdict</div></div><div class="gr"><div class="gct" style="color:#7F77DD">2</div><div class="gw"><div class="gt"><div class="gf" style="width:17%;background:#7F77DD"></div></div><div class="gp">2 of 12</div></div><div class="gch">▼</div></div></div>
+          <div class="gb">
+            <div class="echip" onclick="openCase('priya_c')"><div class="tdot" style="background:#1D9E75"></div><div class="ec-info"><div class="ec-name">Priya Sharma</div><div class="ec-detail">Mon 2pm · Video call · Newborn family</div></div><div class="badge bg">Scheduled</div></div>
+            <div class="echip" onclick="openCase('lee')"><div class="tdot" style="background:#EF9F27"></div><div class="ec-info"><div class="ec-name">Lee Kah Wai</div><div class="ec-detail">Form in review · Amber concerns</div></div><div class="badge ba">Review</div></div>
+            <div class="gft">Rule: Full 5-section form. Verdict gates matching.</div>
+          </div>
+        </div>
+        <div class="gc" id="ge-match">
+          <div class="gh" onclick="toggleG('ge-match')"><div class="gi" style="background:#2a1800;color:#EF9F27">MATCH</div><div style="flex:1"><div class="gn">Matching — scorecard + match report</div><div class="gd">Score 3–5 helpers · Auto-generate customer report · Send to employer</div></div><div class="gr"><div class="gct" style="color:#EF9F27">2</div><div class="gw"><div class="gt"><div class="gf" style="width:17%;background:#EF9F27"></div></div><div class="gp">2 of 12</div></div><div class="gch">▼</div></div></div>
+          <div class="gb">
+            <div class="echip" onclick="openCase('lim')"><div class="tdot" style="background:#E24B4A"></div><div class="ec-info"><div class="ec-name">Lim Boon Keng</div><div class="ec-detail">Match report overdue · 1 day</div></div><div class="badge br">Overdue</div></div>
+            <div class="echip" onclick="openCase('chan')"><div class="tdot" style="background:#EF9F27"></div><div class="ec-info"><div class="ec-name">Chan Mei Ling</div><div class="ec-detail">Stale 4 days</div></div><div class="badge ba">Stale</div></div>
+            <div class="gft">Rule: Match report within 24hrs of consultation pass. At least 2 helpers must score 16+.</div>
+          </div>
+        </div>
+        <div class="gc" id="ge-int">
+          <div class="gh" onclick="toggleG('ge-int')"><div class="gi" style="background:#1e1a50;color:#AFA9EC">INT</div><div style="flex:1"><div class="gn">Interview — employer–helper Zoom</div><div class="gd">Sales facilitates · Both must confirm in writing before proceeding</div></div><div class="gr"><div class="gct" style="color:#7F77DD">2</div><div class="gw"><div class="gt"><div class="gf" style="width:17%;background:#7F77DD"></div></div><div class="gp">2 of 12</div></div><div class="gch">▼</div></div></div>
+          <div class="gb">
+            <div class="echip" onclick="openCase('wong')"><div class="tdot" style="background:#EF9F27"></div><div class="ec-info"><div class="ec-name">Wong Fei Hong + Nani Kusuma</div><div class="ec-detail">Thu 2pm · Employer not confirmed</div></div><div class="badge ba">Chase employer</div></div>
+            <div class="echip" onclick="openCase('sarah_z')"><div class="tdot" style="background:#1D9E75"></div><div class="ec-info"><div class="ec-name">Sarah Abdullah + Dewi Lestari</div><div class="ec-detail">Wed 3pm · Both confirmed ✓</div></div><div class="badge bg">Ready</div></div>
+            <div class="gft">Rule: Confirm both parties 24hrs before. Do not take sides during call.</div>
+          </div>
+        </div>
+        <div class="gc" id="ge-cont">
+          <div class="gh" onclick="toggleG('ge-cont')"><div class="gi" style="background:#1e1a50;color:#AFA9EC">CONTRACT</div><div style="flex:1"><div class="gn">Contract — 4 steps to Admin handover</div><div class="gd">Employer docs → Admin docs → Sign → Deposit → Admin</div></div><div class="gr"><div class="gct" style="color:#7F77DD">2</div><div class="gw"><div class="gt"><div class="gf" style="width:17%;background:#7F77DD"></div></div><div class="gp">2 of 12</div></div><div class="gch">▼</div></div></div>
+          <div class="gb">
+            <div class="echip" onclick="openCase('ng')"><div class="tdot" style="background:#EF9F27"></div><div class="ec-info"><div class="ec-name">Ng Bee Leng</div><div class="ec-detail">Employer docs received · Admin docs pending</div></div><div class="badge ba">Step 2</div></div>
+            <div class="echip" onclick="openCase('ali')"><div class="tdot" style="background:#1D9E75"></div><div class="ec-info"><div class="ec-name">Ali Hassan</div><div class="ec-detail">All docs ready · Awaiting signature</div></div><div class="badge bp">Step 3</div></div>
+            <div class="gft">Rule: All 4 steps must be completed before handing to Admin.</div>
+          </div>
+        </div>
+        <div class="gc" id="ge-dep">
+          <div class="gh" onclick="toggleG('ge-dep')"><div class="gi" style="background:#0a3028;color:#1D9E75">POST</div><div style="flex:1"><div class="gn">Post-deployment — D3 through M21</div><div class="gd">Admin confirmed · 7 check-in reminders auto-set · Sales manages</div></div><div class="gr"><div class="gct" style="color:#1D9E75">8</div><div class="gw"><div class="gt"><div class="gf" style="width:67%;background:#1D9E75"></div></div><div class="gp">8 active</div></div><div class="gch">▼</div></div></div>
+          <div class="gb">
+            <div class="echip" onclick="openCase('rajan')"><div class="tdot" style="background:#E24B4A"></div><div class="ec-info"><div class="ec-name">Rajan Pillai + Sri Wahyuni</div><div class="ec-detail">Day 7 overdue · Send now</div></div><div class="badge br">D7 overdue</div></div>
+            <div class="echip" onclick="openCase('sarah_ci')"><div class="tdot" style="background:#EF9F27"></div><div class="ec-info"><div class="ec-name">Sarah Abdullah + Fitri Lestari</div><div class="ec-detail">Day 3 due today</div></div><div class="badge ba">D3 today</div></div>
+            <div class="echip" onclick="openCase('priya_ci')"><div class="tdot" style="background:#7F77DD"></div><div class="ec-info"><div class="ec-name">Priya Nair + Dewi Rahayu</div><div class="ec-detail">Month 9 due Fri</div></div><div class="badge bp">M9 Fri</div></div>
+            <div class="gft">Tap any placement → full check-in timeline + pre-written templates for all 7 milestones.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ INTERVIEWS ═══ -->
+      <div class="panel" id="panel-interviews">
+        <div style="font-size:10px;color:#4a7a65;background:#0d0d2e;border:1px solid #2d2870;border-radius:6px;padding:7px 10px;margin-bottom:8px">Employer–helper interviews facilitated by Sales · Tap any interview to open prep notes + facilitation guide + log outcome</div>
+        <div class="gc" id="gi1">
+          <div class="gh" onclick="toggleG('gi1')" style="cursor:pointer">
+            <div class="gi" style="background:#2a1800;color:#EF9F27">THU</div>
+            <div style="flex:1"><div class="gn">Wong Fei Hong + Nani Kusuma</div><div class="gd">Thu 18 Apr · 2:00pm · Employer not confirmed · Chase today</div></div>
+            <div class="gr"><div class="badge ba" style="margin-right:8px">Unconfirmed</div><div class="gch">▼</div></div>
+          </div>
+          <div class="gb">
+            <div class="amber-box">Employer has not confirmed. Chase today — interview is Thu 2pm.</div>
+            <div class="sh">Pre-interview checklist</div>
+            <div class="clrow" onclick="togCl(this)"><div class="clbox"></div>Employer confirmed via WhatsApp</div>
+            <div class="clrow done" onclick="togCl(this)"><div class="clbox">✓</div>Helper confirmed via HC</div>
+            <div class="clrow done" onclick="togCl(this)"><div class="clbox">✓</div>Zoom link sent to both parties</div>
+            <div class="clrow" onclick="togCl(this)"><div class="clbox"></div>Employer profile sent to helper (via HC)</div>
+            <div class="sh">Facilitation guide</div>
+            <div style="background:#0a0d1e;border:1px solid #2d2870;border-radius:5px;padding:8px 10px;font-size:10px;color:#4a7a65;line-height:1.8;margin-bottom:8px"><b style="color:#CECBF6">Before:</b> Brief helper on employer profile. Join 5 min early.<br><b style="color:#CECBF6">During:</b> Let employer lead. Do not take sides. Do not answer for helper.<br><b style="color:#CECBF6">After:</b> Ask each party separately. Written confirmation required from both.</div>
+            <button class="abtn a-p" onclick="alert('Reminder sent to Wong Fei Hong.')">Send confirmation reminder to employer</button>
+          </div>
+        </div>
+        <div class="gc open" id="gi2">
+          <div class="gh" onclick="toggleG('gi2')">
+            <div class="gi" style="background:#1e1a50;color:#AFA9EC">WED</div>
+            <div style="flex:1"><div class="gn">Sarah Abdullah + Dewi Lestari</div><div class="gd">Wed 18 Apr · 3:00pm · Both confirmed ✓ · Ready</div></div>
+            <div class="gr"><div class="badge bp" style="margin-right:8px">Ready</div><div class="gch">▼</div></div>
+          </div>
+          <div class="gb">
+            <div class="info-box">Both confirmed ✓ · Join 5 min early · Facilitate calmly — do not take sides</div>
+            <div class="sh">Post-interview outcome</div>
+            <div class="verdicts">
+              <div class="vbtn vg" onclick="selV(this)">Both agreed<br><span style="font-size:9px;font-weight:400">→ Contract</span></div>
+              <div class="vbtn va" onclick="selV(this)">No match<br><span style="font-size:9px;font-weight:400">→ Next helper</span></div>
+              <div class="vbtn" style="background:#1e1a50;color:#AFA9EC;border:2px solid #534AB7" onclick="selV(this)">Hold<br><span style="font-size:9px;font-weight:400">→ Flag mgmt</span></div>
+            </div>
+            <div class="qi" style="margin-top:8px"><div class="ql">Written confirmation from employer received?</div><div class="qopts"><div class="qo" onclick="selO(this)">Yes — confirmed in writing</div><div class="qo" onclick="selO(this)">Not yet — follow up</div></div></div>
+            <div class="qi"><div class="ql">Written confirmation from helper received?</div><div class="qopts"><div class="qo" onclick="selO(this)">Yes — confirmed via HC</div><div class="qo" onclick="selO(this)">Not yet</div></div></div>
+            <button class="abtn a-p" onclick="alert('Interview outcome saved.\nBoth agreed → case moves to Contract stage automatically.\nAll 4 contract steps unlocked.')">Save outcome → move to Contract</button>
+          </div>
+        </div>
+        <div class="gc" id="gi3">
+          <div class="gh" onclick="toggleG('gi3')">
+            <div class="gi" style="background:#0a3028;color:#1D9E75">FRI</div>
+            <div style="flex:1"><div class="gn">Priya Nair + Wulan Sari</div><div class="gd">Fri 19 Apr · 10:00am · Both confirmed ✓</div></div>
+            <div class="gr"><div class="badge bg" style="margin-right:8px">Ready</div><div class="gch">▼</div></div>
+          </div>
+          <div class="gb">
+            <div class="info-box">Both confirmed · Tomorrow · Prep notes ready</div>
+            <div class="sh">Pre-interview checklist</div>
+            <div class="clrow done"><div class="clbox">✓</div>Employer confirmed</div>
+            <div class="clrow done"><div class="clbox">✓</div>Helper confirmed via HC</div>
+            <div class="clrow done"><div class="clbox">✓</div>Zoom link sent</div>
+            <div class="clrow" onclick="togCl(this)"><div class="clbox"></div>Employer profile sent to helper</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ MATCHING ═══ -->
+      <div class="panel" id="panel-matching">
+        <div style="font-size:10px;color:#4a7a65;background:#0d0d2e;border:1px solid #2d2870;border-radius:6px;padding:7px 10px;margin-bottom:8px">Score 3–5 helpers per employer · Blockers checked first · Tier 1/2/3 scoring · Auto-generates customer match report</div>
+        <div class="gc open" id="gm1">
+          <div class="gh" onclick="toggleG('gm1')">
+            <div class="gi" style="background:#2a0f0f;color:#E24B4A">!</div>
+            <div style="flex:1"><div class="gn">Lim Boon Keng — match report overdue</div><div class="gd">Consultation passed yesterday · Childcare + cooking · SGD 600–650 · ASAP</div></div>
+            <div class="gr"><div class="badge br" style="margin-right:8px">Overdue</div><div class="gch">▼</div></div>
+          </div>
+          <div class="gb">
+            <div class="urgent-box">Match report not sent — 24hr rule. Generate and send today.</div>
+            <div class="sh">Employer requirements</div>
+            <div style="background:#0a0d1e;border:1px solid #2d2870;border-radius:5px;padding:8px 10px;font-size:10px;color:#4a7a65;line-height:1.8;margin-bottom:8px">Duties: Childcare + cooking + housework · Budget: SGD 600–650 · Start: ASAP · Halal household · Indonesian preferred · Warm personality · No pets</div>
+            <div class="sh">Score helpers (3 scored — 2 shortlisted)</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px">
+              <div style="background:#0a3028;border:1px solid #1D9E75;border-radius:6px;padding:9px;text-align:center;cursor:pointer" onclick="openCase('lim')">
+                <div style="font-size:10px;font-weight:700;color:#9FE1CB">Wati Suryani</div>
+                <div style="font-size:22px;font-weight:700;color:#1D9E75">19</div>
+                <div style="font-size:8px;color:#4a7a65">/20 · Strong ✓</div>
+              </div>
+              <div style="background:#1e1a50;border:1px solid #534AB7;border-radius:6px;padding:9px;text-align:center;cursor:pointer" onclick="openCase('lim')">
+                <div style="font-size:10px;font-weight:700;color:#CECBF6">Dewi Lestari</div>
+                <div style="font-size:22px;font-weight:700;color:#AFA9EC">16</div>
+                <div style="font-size:8px;color:#4a7a65">/20 · Strong ✓</div>
+              </div>
+              <div style="background:#1e1a50;border:1px solid #534AB7;border-radius:6px;padding:9px;text-align:center;cursor:pointer" onclick="openCase('lim')">
+                <div style="font-size:10px;font-weight:700;color:#CECBF6">Sri Wahyuni</div>
+                <div style="font-size:22px;font-weight:700;color:#AFA9EC">13</div>
+                <div style="font-size:8px;color:#4a7a65">/20 · Acceptable</div>
+              </div>
+            </div>
+            <div class="info-box">Rule met: 2 of 3 helpers score 16+ (Wati 19, Dewi 16). Report ready to generate.</div>
+            <button class="abtn a-p" onclick="alert('Match report generated and sent to Lim Boon Keng.\nCase moves to Interview stage.\nEmployer asked to select preferred helper within 3 days.')">Generate report + send to employer →</button>
+          </div>
+        </div>
+        <div class="gc" id="gm2">
+          <div class="gh" onclick="toggleG('gm2')">
+            <div class="gi" style="background:#2a1800;color:#EF9F27">STALE</div>
+            <div style="flex:1"><div class="gn">Chan Mei Ling — scoring in progress</div><div class="gd">Stale 4 days · 2 helpers scored · Need 1 more</div></div>
+            <div class="gr"><div class="badge ba" style="margin-right:8px">In progress</div><div class="gch">▼</div></div>
+          </div>
+          <div class="gb">
+            <div class="amber-box">Case stale 4 days. Score remaining helpers and send report today.</div>
+            <div class="tier-box">
+              <div class="tier-head"><div class="tier-title">Score a helper — Rini Hartati (SGD 620 · Experienced)</div><div class="tier-score" id="ch-total">0/20</div></div>
+              <div class="crit">
+                <div class="crit-top"><div class="crit-label">Primary duty experience</div><div class="crit-pts">4 pts</div></div>
+                <div class="sopts">
+                  <div class="sopt" onclick="selSopt(this,'ch-t1',4,8)"><div class="sopt-text">Direct proven experience</div><div class="sopt-pts">4 pts</div></div>
+                  <div class="sopt sel" onclick="selSopt(this,'ch-t1',2,8)"><div class="sopt-text">Some related experience</div><div class="sopt-pts">2 pts</div></div>
+                  <div class="sopt" onclick="selSopt(this,'ch-t1',0,8)"><div class="sopt-text">No experience in this area</div><div class="sopt-pts">0 pts</div></div>
+                </div>
+              </div>
+              <div class="crit">
+                <div class="crit-top"><div class="crit-label">Salary fit</div><div class="crit-pts">2 pts</div></div>
+                <div class="sopts">
+                  <div class="sopt sel" onclick="selSopt(this,'ch-t2',2,6)"><div class="sopt-text">Well within budget</div><div class="sopt-pts">2 pts</div></div>
+                  <div class="sopt" onclick="selSopt(this,'ch-t2',1,6)"><div class="sopt-text">At top of budget</div><div class="sopt-pts">1 pt</div></div>
+                  <div class="sopt" onclick="selSopt(this,'ch-t2',0,6)"><div class="sopt-text">Over budget</div><div class="sopt-pts">0 pts</div></div>
+                </div>
+              </div>
+              <div class="crit">
+                <div class="crit-top"><div class="crit-label">Personality match</div><div class="crit-pts">2 pts</div></div>
+                <div class="sopts">
+                  <div class="sopt sel" onclick="selSopt(this,'ch-t3',2,6)"><div class="sopt-text">Strong personality match</div><div class="sopt-pts">2 pts</div></div>
+                  <div class="sopt" onclick="selSopt(this,'ch-t3',1,6)"><div class="sopt-text">Neutral / acceptable</div><div class="sopt-pts">1 pt</div></div>
+                  <div class="sopt" onclick="selSopt(this,'ch-t3',0,6)"><div class="sopt-text">Likely clash</div><div class="sopt-pts">0 pts</div></div>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;margin-top:8px">
+                <div style="text-align:center;background:#0a0d1e;border-radius:5px;padding:7px;flex:1"><div style="font-size:8px;color:#4a7a65">T1</div><div style="font-size:14px;font-weight:700;color:#7F77DD" id="ch-t1">2/8</div></div>
+                <div style="text-align:center;background:#0a0d1e;border-radius:5px;padding:7px;flex:1"><div style="font-size:8px;color:#4a7a65">T2</div><div style="font-size:14px;font-weight:700;color:#7F77DD" id="ch-t2">2/6</div></div>
+                <div style="text-align:center;background:#0a0d1e;border-radius:5px;padding:7px;flex:1"><div style="font-size:8px;color:#4a7a65">T3</div><div style="font-size:14px;font-weight:700;color:#7F77DD" id="ch-t3">2/6</div></div>
+                <div style="text-align:center;background:#1e1a50;border:1px solid #534AB7;border-radius:5px;padding:7px;min-width:70px"><div style="font-size:8px;color:#4a7a65">Total</div><div style="font-size:18px;font-weight:700;color:#AFA9EC" id="ch-total">6/20</div></div>
+              </div>
+            </div>
+            <button class="abtn a-p" onclick="alert('Score saved. All 3 helpers scored.\nGenerating match report for Chan Mei Ling.')">Save score + generate report</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ CONTRACTS ═══ -->
+      <div class="panel" id="panel-contracts">
+        <div style="font-size:10px;color:#4a7a65;background:#0d0d2e;border:1px solid #2d2870;border-radius:6px;padding:7px 10px;margin-bottom:8px">4 steps from interview agreement to Admin handover · Employer docs → Admin docs → Sign → Deposit + Handover</div>
+
+        <div class="gc open" id="gc1">
+          <div class="gh" onclick="toggleG('gc1')">
+            <div class="gi" style="background:#2a1800;color:#EF9F27">S2</div>
+            <div style="flex:1"><div class="gn">Ng Bee Leng — Step 2: Admin sends documents</div><div class="gd">Employer docs received ✓ · Waiting for Admin to send contract + IPA docs</div></div>
+            <div class="gr"><div class="badge ba" style="margin-right:8px">Step 2 of 4</div><div class="gch">▼</div></div>
+          </div>
+          <div class="gb">
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:5px;margin-bottom:10px">
+              <div style="background:#0a3028;border:1px solid #1D9E75;border-radius:5px;padding:7px;text-align:center"><div style="font-size:9px;color:#1D9E75;font-weight:700">Step 1</div><div style="font-size:9px;color:#9FE1CB">Employer docs</div><div style="font-size:9px;color:#1D9E75;margin-top:2px">Done ✓</div></div>
+              <div style="background:#2a1800;border:1px solid #EF9F27;border-radius:5px;padding:7px;text-align:center"><div style="font-size:9px;color:#EF9F27;font-weight:700">Step 2</div><div style="font-size:9px;color:#FAC775">Admin docs</div><div style="font-size:9px;color:#EF9F27;margin-top:2px">In progress</div></div>
+              <div style="background:#1a1a2e;border:1px solid #333;border-radius:5px;padding:7px;text-align:center"><div style="font-size:9px;color:#666;font-weight:700">Step 3</div><div style="font-size:9px;color:#444">Sign contract</div><div style="font-size:9px;color:#444;margin-top:2px">Pending</div></div>
+              <div style="background:#1a1a2e;border:1px solid #333;border-radius:5px;padding:7px;text-align:center"><div style="font-size:9px;color:#666;font-weight:700">Step 4</div><div style="font-size:9px;color:#444">Deposit + Admin</div><div style="font-size:9px;color:#444;margin-top:2px">Pending</div></div>
+            </div>
+            <div class="sh">Step 1 — Employer documents received ✓</div>
+            <div class="clrow done"><div class="clbox">✓</div>NRIC / passport copy</div>
+            <div class="clrow done"><div class="clbox">✓</div>Proof of address</div>
+            <div class="clrow done"><div class="clbox">✓</div>Employment pass / SG citizen status confirmed</div>
+            <div class="sh">Step 2 — Admin sends documents to employer</div>
+            <div class="amber-box">Notify Admin to send: employment contract, MOM cost summary, IPA letter template, levy information sheet.</div>
+            <div class="clrow" onclick="togCl(this)"><div class="clbox"></div>Admin notified to send documents</div>
+            <div class="clrow" onclick="togCl(this)"><div class="clbox"></div>Employment contract sent by Admin</div>
+            <div class="clrow" onclick="togCl(this)"><div class="clbox"></div>MOM cost summary sent</div>
+            <div class="clrow" onclick="togCl(this)"><div class="clbox"></div>Employer confirms documents received</div>
+            <button class="abtn a-p" onclick="alert('Admin notified to send documents to Ng Bee Leng.\nStep 2 in progress.')">Notify Admin to send documents</button>
+          </div>
+        </div>
+
+        <div class="gc" id="gc2">
+          <div class="gh" onclick="toggleG('gc2')">
+            <div class="gi" style="background:#1e1a50;color:#AFA9EC">S3</div>
+            <div style="flex:1"><div class="gn">Ali Hassan — Step 3: Convince employer to sign</div><div class="gd">All docs ready · Employer reviewing · Guide employer to sign</div></div>
+            <div class="gr"><div class="badge bp" style="margin-right:8px">Step 3 of 4</div><div class="gch">▼</div></div>
+          </div>
+          <div class="gb">
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:5px;margin-bottom:10px">
+              <div style="background:#0a3028;border:1px solid #1D9E75;border-radius:5px;padding:7px;text-align:center"><div style="font-size:9px;color:#1D9E75;font-weight:700">Step 1</div><div style="font-size:9px;color:#9FE1CB">Employer docs</div><div style="font-size:9px;color:#1D9E75;margin-top:2px">Done ✓</div></div>
+              <div style="background:#0a3028;border:1px solid #1D9E75;border-radius:5px;padding:7px;text-align:center"><div style="font-size:9px;color:#1D9E75;font-weight:700">Step 2</div><div style="font-size:9px;color:#9FE1CB">Admin docs</div><div style="font-size:9px;color:#1D9E75;margin-top:2px">Done ✓</div></div>
+              <div style="background:#1e1a50;border:1px solid #534AB7;border-radius:5px;padding:7px;text-align:center"><div style="font-size:9px;color:#AFA9EC;font-weight:700">Step 3</div><div style="font-size:9px;color:#CECBF6">Sign contract</div><div style="font-size:9px;color:#AFA9EC;margin-top:2px">Active now</div></div>
+              <div style="background:#1a1a2e;border:1px solid #333;border-radius:5px;padding:7px;text-align:center"><div style="font-size:9px;color:#666;font-weight:700">Step 4</div><div style="font-size:9px;color:#444">Deposit + Admin</div><div style="font-size:9px;color:#444;margin-top:2px">Pending</div></div>
+            </div>
+            <div class="sh">Step 3 — Guide employer through signing</div>
+            <div style="background:#0a0d1e;border:1px solid #2d2870;border-radius:5px;padding:8px 10px;font-size:10px;color:#4a7a65;line-height:1.7;margin-bottom:8px"><b style="color:#CECBF6">What to cover before signing:</b><br>Walk employer through every clause. Explain levy, rest days, MOM obligations. Answer any questions. Confirm employer understands the 2-year commitment. Do not rush the signing.</div>
+            <div class="clrow" onclick="togCl(this)"><div class="clbox"></div>Contract walk-through call completed with employer</div>
+            <div class="clrow" onclick="togCl(this)"><div class="clbox"></div>All employer questions answered</div>
+            <div class="clrow" onclick="togCl(this)"><div class="clbox"></div>Contract signed by employer</div>
+            <div class="clrow" onclick="togCl(this)"><div class="clbox"></div>Signed copy received by Guardian Angel</div>
+            <button class="abtn a-p" onclick="alert('Signing step saved.\nOnce all 4 ticked → Step 4 unlocks: deposit collection + Admin handover.')">Save signing step → Unlock Step 4</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ POST-DEPLOYMENT ═══ -->
+      <div class="panel" id="panel-postdep">
+        <div style="font-size:10px;color:#4a7a65;background:#0d0d2e;border:1px solid #2d2870;border-radius:6px;padding:7px 10px;margin-bottom:8px">Admin confirms deployment → GHL auto-sets all 7 reminders · Tap any placement to see full timeline + pre-written templates</div>
+
+        <!-- Rajan - D7 overdue -->
+        <div class="ci-card ov open" id="ci-rajan">
+          <div class="ci-head" onclick="this.parentElement.classList.toggle('open')">
+            <div class="ci-icon" style="background:#2a0f0f;color:#E24B4A">D7</div>
+            <div class="ci-info"><div class="ci-name">Rajan Pillai + Sri Wahyuni</div><div class="ci-desc">Day 7 — 21 Apr 2026 · 1 day overdue · First week review</div></div>
+            <div style="display:flex;align-items:center;gap:6px"><div class="badge br">Overdue</div><div class="gch">▼</div></div>
+          </div>
+          <div class="ci-body">
+            <div class="urgent-box">Day 7 check-in is 1 day overdue. Send both messages today.</div>
+            <div class="ms-bar">
+              <div class="ms done"><div class="ms-n" style="color:#1D9E75">D3</div><div class="ms-d">17 Apr</div><div class="ms-s" style="background:#0a3028;color:#1D9E75;border:1px solid #1D9E75">Done</div></div>
+              <div class="ms-arr">›</div>
+              <div class="ms ov"><div class="ms-n" style="color:#E24B4A">D7</div><div class="ms-d">21 Apr</div><div class="ms-s" style="background:#1a0808;color:#E24B4A;border:1px solid #E24B4A">Overdue</div></div>
+              <div class="ms-arr">›</div>
+              <div class="ms"><div class="ms-n">D30</div><div class="ms-d">14 May</div><div class="ms-s" style="background:#1a1a2e;color:#888;border:1px solid #333">26 days</div></div>
+              <div class="ms-arr">›</div>
+              <div class="ms"><div class="ms-n">M3</div><div class="ms-d">14 Jul</div><div class="ms-s" style="background:#1a1a2e;color:#888;border:1px solid #333">Upcoming</div></div>
+              <div class="ms-arr">›</div>
+              <div class="ms"><div class="ms-n">M9</div><div class="ms-d">14 Jan 27</div><div class="ms-s" style="background:#1a1a2e;color:#888;border:1px solid #333">Upcoming</div></div>
+              <div class="ms-arr">›</div>
+              <div class="ms"><div class="ms-n">M15</div><div class="ms-d">14 Jul 27</div><div class="ms-s" style="background:#1a1a2e;color:#888;border:1px solid #333">Upcoming</div></div>
+              <div class="ms-arr">›</div>
+              <div class="ms"><div class="ms-n">M21</div><div class="ms-d">14 Jan 28</div><div class="ms-s" style="background:#1a1a2e;color:#888;border:1px solid #333">Upcoming</div></div>
+            </div>
+            <div class="party-label" style="color:#CECBF6"><span style="background:#1e1a50;border:1px solid #534AB7;padding:2px 7px;border-radius:4px;font-size:9px">Employer</span> Rajan Pillai · Tone: gentle, gathering real feedback</div>
+            <div class="msg-tmpl mt-emp">
+              <button class="copy-btn cp-p" onclick="copyMsg(this,'Hi Rajan, one week in already! How has it been going with Sri Wahyuni? Is she picking things up well? Any feedback you\'d like to share?')">Copy</button>
+              "Hi Rajan, one week in already! How has it been going with Sri Wahyuni? Is she picking things up well? Any feedback you'd like to share?"
+            </div>
+            <div class="status-row">
+              <span class="sl">Employer:</span>
+              <span class="so" onclick="setStatus(this,'g')">All good</span>
+              <span class="so" onclick="setStatus(this,'a')">Minor concern</span>
+              <span class="so" onclick="setStatus(this,'r')">Needs follow-up</span>
+            </div>
+            <textarea style="width:100%;background:#0a0d1e;border:1px solid #2d2870;border-radius:4px;padding:6px 8px;font-size:10px;color:#ddd;font-family:Arial,sans-serif;resize:none;margin-top:5px" rows="2" placeholder="Employer notes..."></textarea>
+            <div class="party-label" style="color:#9FE1CB;margin-top:10px"><span style="background:#0a3028;border:1px solid #1D9E75;padding:2px 7px;border-radius:4px;font-size:9px">Helper</span> Sri Wahyuni · Tone: encouraging but honest</div>
+            <div class="msg-tmpl mt-hlp">
+              <button class="copy-btn cp-g" onclick="copyMsg(this,'Hi Sri Wahyuni! One full week done — well done! How are you finding the duties? Is there anything you\'re finding difficult or want to talk through?')">Copy</button>
+              "Hi Sri Wahyuni! One full week done — well done! How are you finding the duties? Is there anything you're finding difficult or want to talk through?"
+            </div>
+            <div class="status-row">
+              <span class="sl">Helper:</span>
+              <span class="so" onclick="setStatus(this,'g')">All good</span>
+              <span class="so" onclick="setStatus(this,'a')">Minor concern</span>
+              <span class="so" onclick="setStatus(this,'r')">Needs follow-up</span>
+            </div>
+            <textarea style="width:100%;background:#0a0d1e;border:1px solid #2d2870;border-radius:4px;padding:6px 8px;font-size:10px;color:#ddd;font-family:Arial,sans-serif;resize:none;margin-top:5px" rows="2" placeholder="Helper notes..."></textarea>
+            <button class="abtn a-p" style="margin-top:8px" onclick="markCiDone('ci-rajan','D7',this)">Save Day 7 check-in — mark as done</button>
+          </div>
+        </div>
+
+        <!-- Sarah - D3 due today -->
+        <div class="ci-card due" id="ci-sarah">
+          <div class="ci-head" onclick="this.parentElement.classList.toggle('open')">
+            <div class="ci-icon" style="background:#2a1800;color:#EF9F27">D3</div>
+            <div class="ci-info"><div class="ci-name">Sarah Abdullah + Fitri Lestari</div><div class="ci-desc">Day 3 — 18 Apr 2026 · Due today · Settling in welfare check</div></div>
+            <div style="display:flex;align-items:center;gap:6px"><div class="badge ba">Due today</div><div class="gch">▼</div></div>
+          </div>
+          <div class="ci-body">
+            <div class="amber-box">Day 3 check-in due today. Keep it warm and light — this is a welfare check, not a performance review.</div>
+            <div class="party-label" style="color:#CECBF6"><span style="background:#1e1a50;border:1px solid #534AB7;padding:2px 7px;border-radius:4px;font-size:9px">Employer</span> Sarah Abdullah · Tone: very warm and reassuring</div>
+            <div class="msg-tmpl mt-emp">
+              <button class="copy-btn cp-p" onclick="copyMsg(this,'Hi Sarah! It\'s been 3 days since Fitri started — how is she settling in? Any questions or anything we can help with?')">Copy</button>
+              "Hi Sarah! It's been 3 days since Fitri started — how is she settling in? Any questions or anything we can help with?"
+            </div>
+            <div class="status-row"><span class="sl">Employer:</span><span class="so" onclick="setStatus(this,'g')">All good</span><span class="so" onclick="setStatus(this,'a')">Minor concern</span><span class="so" onclick="setStatus(this,'r')">Needs follow-up</span></div>
+            <div class="party-label" style="color:#9FE1CB;margin-top:10px"><span style="background:#0a3028;border:1px solid #1D9E75;padding:2px 7px;border-radius:4px;font-size:9px">Helper</span> Fitri Lestari · Tone: gentle and caring</div>
+            <div class="msg-tmpl mt-hlp">
+              <button class="copy-btn cp-g" onclick="copyMsg(this,'Hi Fitri! How are you feeling? Is everything okay in the new home? Please don\'t hesitate to message me if you need anything at all.')">Copy</button>
+              "Hi Fitri! How are you feeling? Is everything okay in the new home? Please don't hesitate to message me if you need anything at all."
+            </div>
+            <div class="status-row"><span class="sl">Helper:</span><span class="so" onclick="setStatus(this,'g')">All good</span><span class="so" onclick="setStatus(this,'a')">Minor concern</span><span class="so" onclick="setStatus(this,'r')">Needs follow-up</span></div>
+            <button class="abtn a-p" style="margin-top:8px" onclick="markCiDone('ci-sarah','D3',this)">Save Day 3 check-in — mark as done</button>
+          </div>
+        </div>
+
+        <!-- Priya - M9 due Friday -->
+        <div class="ci-card" id="ci-priya">
+          <div class="ci-head" onclick="this.parentElement.classList.toggle('open')">
+            <div class="ci-icon" style="background:#1a1a2e;color:#888">M9</div>
+            <div class="ci-info"><div class="ci-name">Priya Nair + Dewi Rahayu</div><div class="ci-desc">Month 9 — 18 Apr 2026 · Due Friday · Mid-contract stability check</div></div>
+            <div style="display:flex;align-items:center;gap:6px"><div class="badge bp">Fri</div><div class="gch">▼</div></div>
+          </div>
+          <div class="ci-body">
+            <div class="info-box">Month 9 check-in due Friday. Flag any household changes. Listen for burnout.</div>
+            <div class="party-label" style="color:#CECBF6"><span style="background:#1e1a50;border:1px solid #534AB7;padding:2px 7px;border-radius:4px;font-size:9px">Employer</span> Priya Nair · Flag household changes coming up</div>
+            <div class="msg-tmpl mt-emp">
+              <button class="copy-btn cp-p" onclick="copyMsg(this,'Hi Priya, 9 months in — almost halfway! How are things going? Any changes in the household coming up that we should know about?')">Copy</button>
+              "Hi Priya, 9 months in — almost halfway! How are things going? Any changes in the household coming up that we should know about?"
+            </div>
+            <div class="party-label" style="color:#9FE1CB;margin-top:10px"><span style="background:#0a3028;border:1px solid #1D9E75;padding:2px 7px;border-radius:4px;font-size:9px">Helper</span> Dewi Rahayu · Listen for burnout or unhappiness</div>
+            <div class="msg-tmpl mt-hlp">
+              <button class="copy-btn cp-g" onclick="copyMsg(this,'Hi Dewi! 9 months done — you\'re doing so well! How are you feeling? Is there anything you\'d like to talk about?')">Copy</button>
+              "Hi Dewi! 9 months done — you're doing so well! How are you feeling? Is there anything you'd like to talk about?"
+            </div>
+            <button class="abtn a-p" style="margin-top:8px" onclick="markCiDone('ci-priya','M9',this)">Save Month 9 check-in — mark as done</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ HELPERS ═══ -->
+      <div class="panel" id="panel-helpers">
+        <div class="gc open" id="gh-g3">
+          <div class="gh" onclick="toggleG('gh-g3')"><div class="gi" style="background:#0a3028;color:#1D9E75">G3</div><div style="flex:1"><div class="gn">Gate 3 — pending interview with Sales</div><div class="gd">15–20 mins · English only · Read Gate 2 handover first</div></div><div class="gr"><div class="gct" style="color:#1D9E75">2</div><div class="gch">▼</div></div></div>
+          <div class="gb">
+            <div class="hgrid">
+              <div class="hchip" onclick="openHelper('siti_g3')"><div class="hcn">Siti Nurhaliza</div><div class="hcd">Mon 11am · Fresher · No flags</div><div class="hcb bg">Scheduled</div></div>
+              <div class="hchip" onclick="openHelper('lastri_g3')"><div class="hcn">Lastri Dewi</div><div class="hcd">Tomorrow 11am · Ex-SG · Salary flag</div><div class="hcb ba">Salary flag</div></div>
+            </div>
+            <div class="gft">Tap any helper → opens full Gate 3 questionnaire (O1–O3, V1–V5, Section P, M1–M3, closing)</div>
+          </div>
+        </div>
+        <div class="gc" id="gh-avail">
+          <div class="gh" onclick="toggleG('gh-avail')"><div class="gi" style="background:#0a3028;color:#1D9E75">AVAIL</div><div style="flex:1"><div class="gn">Available for matching</div><div class="gd">Gate 4 complete · Gate 5 active · No flags · Ready now</div></div><div class="gr"><div class="gct" style="color:#1D9E75">9</div><div class="gch">▼</div></div></div>
+          <div class="gb">
+            <div class="hgrid">
+              <div class="hchip" onclick="openHelper('wati_a')"><div class="hcn">Wati Suryani</div><div class="hcd">SGD 650 · Immediate<br>Childcare, cooking</div><div class="hcb bg">Available</div></div>
+              <div class="hchip" onclick="openHelper('dewi_a')"><div class="hcn">Dewi Lestari</div><div class="hcd">SGD 660 · Immediate<br>Elderly, cooking</div><div class="hcb bg">Available</div></div>
+              <div class="hchip" onclick="openHelper('sri_a')"><div class="hcn">Sri Wahyuni</div><div class="hcd">SGD 620 · 2 weeks<br>Childcare, housework</div><div class="hcb bg">Available</div></div>
+              <div class="hchip" onclick="openHelper('rini_a')"><div class="hcn">Rini Hartati</div><div class="hcd">SGD 620 · Immediate<br>Newborn, childcare</div><div class="hcb bg">Available</div></div>
+              <div class="hchip" onclick="openHelper('wulan_a')"><div class="hcn">Wulan Sari</div><div class="hcd">SGD 640 · 1 week<br>Cooking, elderly</div><div class="hcb bg">Available</div></div>
+              <div class="hchip" onclick="openHelper('nani_a')"><div class="hcn">Nani Kusuma</div><div class="hcd">SGD 630 · 1 week<br>Housework, childcare</div><div class="hcb bg">Available</div></div>
+              <div class="hchip" onclick="openHelper('fitri_a')"><div class="hcn">Fitri Lestari</div><div class="hcd">SGD 630 · Immediate<br>Cooking, housework</div><div class="hcb bg">Available</div></div>
+              <div class="hchip" onclick="openHelper('lastri_a')"><div class="hcn">Lastri Dewi</div><div class="hcd">SGD 640 · 1 week<br>Elderly, cooking</div><div class="hcb bg">Available</div></div>
+              <div class="hchip" onclick="openHelper('ani_a')"><div class="hcn">Ani Rahayu</div><div class="hcd">SGD 630 · 2 weeks<br>Childcare, cooking</div><div class="hcb ba">Monitor</div></div>
+            </div>
+            <div class="gft">Tap any helper → full profile + Section P hard limits + add to employer shortlist</div>
+          </div>
+        </div>
+        <div class="gc" id="gh-dep">
+          <div class="gh" onclick="toggleG('gh-dep')"><div class="gi" style="background:#1e1a50;color:#AFA9EC">DEP</div><div style="flex:1"><div class="gn">Active placements</div><div class="gd">Deployed · Check-in schedule active · D3 through M21</div></div><div class="gr"><div class="gct" style="color:#AFA9EC">8</div><div class="gch">▼</div></div></div>
+          <div class="gb">
+            <div class="hgrid">
+              <div class="hchip" onclick="openCase('rajan')"><div class="hcn">Rajan + Sri Wahyuni</div><div class="hcd">Deployed Mon · D7 overdue</div><div class="hcb br">Check-in due</div></div>
+              <div class="hchip" onclick="openCase('sarah_ci')"><div class="hcn">Sarah + Fitri Lestari</div><div class="hcd">Deployed Tue · D3 today</div><div class="hcb ba">Due today</div></div>
+              <div class="hchip" onclick="openCase('priya_ci')"><div class="hcn">Priya + Dewi Rahayu</div><div class="hcd">Deployed Jul · M9 Fri</div><div class="hcb bp">Due Fri</div></div>
+              <div class="hchip"><div class="hcn">Ali + Wulan Sari</div><div class="hcd">Deployed Mar · M1 done</div><div class="hcb bg">On track</div></div>
+              <div class="hchip"><div class="hcn">Ng + Ani Rahayu</div><div class="hcd">Deployed Feb · M2 done</div><div class="hcb bg">On track</div></div>
+              <div class="hchip"><div class="hcn">Lee + Sri Wahyuni</div><div class="hcd">Deployed Dec · M15 done</div><div class="hcb bg">On track</div></div>
+              <div class="hchip"><div class="hcn">Kumar + Nani Kusuma</div><div class="hcd">Deployed Nov · M21 renewal</div><div class="hcb ba">Renewal push</div></div>
+              <div class="hchip"><div class="hcn">Wong + Lastri Dewi</div><div class="hcd">Deployed Jan · M3 today</div><div class="hcb ba">Due today</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ ALERTS ═══ -->
+      <div class="panel" id="panel-alerts">
+        <div class="arow ap1" style="margin-bottom:5px" onclick="openCase('tan')"><div class="tdot" style="background:#E24B4A;flex-shrink:0"></div><div class="at"><b>Tan Wei Ling</b> — enquiry unanswered 2h 14m · Tap to reply</div><div class="badge br" style="margin-left:6px">P1</div></div>
+        <div class="arow ap1" style="margin-bottom:5px" onclick="openCase('lim')"><div class="tdot" style="background:#E24B4A;flex-shrink:0"></div><div class="at"><b>Lim Boon Keng</b> — match report overdue · Send now</div><div class="badge br" style="margin-left:6px">P1</div></div>
+        <div class="arow ap2" style="margin-bottom:5px" onclick="openCase('rajan')"><div class="tdot" style="background:#EF9F27;flex-shrink:0"></div><div class="at"><b>Rajan Pillai</b> — Day 7 check-in 1 day late</div><div class="badge ba" style="margin-left:6px">P2</div></div>
+        <div class="arow ap2" style="margin-bottom:5px" onclick="openCase('wong')"><div class="tdot" style="background:#EF9F27;flex-shrink:0"></div><div class="at"><b>Wong Fei Hong</b> — interview Thu · Employer unconfirmed</div><div class="badge ba" style="margin-left:6px">P2</div></div>
+        <div class="arow ap2" style="margin-bottom:5px" onclick="openCase('chan')"><div class="tdot" style="background:#EF9F27;flex-shrink:0"></div><div class="at"><b>Chan Mei Ling</b> — case stale 4 days · Follow up</div><div class="badge ba" style="margin-left:6px">P2</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAWER -->
+  <div class="drawer" id="drawer"><div id="dc"></div></div>
+</div>
+
+<script>
+function showTab(p){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.getElementById('panel-'+p).classList.add('active');const t=document.getElementById('tab-'+p);if(t)t.classList.add('active');}
+function toggleG(id){document.getElementById(id).classList.toggle('open')}
+function closeDrawer(){document.getElementById('drawer').classList.remove('open');document.getElementById('main').classList.remove('shifted');}
+function swTab(el,id){document.getElementById('dc').querySelectorAll('.dtab').forEach(t=>t.classList.remove('active'));document.getElementById('dc').querySelectorAll('.dpanel').forEach(p=>p.classList.remove('active'));el.classList.add('active');const p=document.getElementById(id);if(p)p.classList.add('active');}
+function swIdx(i){const dc=document.getElementById('dc');const tabs=dc.querySelectorAll('.dtab');const panels=dc.querySelectorAll('.dpanel');tabs.forEach(t=>t.classList.remove('active'));panels.forEach(p=>p.classList.remove('active'));if(tabs[i])tabs[i].classList.add('active');if(panels[i])panels[i].classList.add('active');}
+function selO(el){el.parentElement.querySelectorAll('.qo').forEach(o=>o.classList.remove('sel'));el.classList.add('sel');}
+function selV(el){el.parentElement.querySelectorAll('.vbtn').forEach(b=>b.style.opacity='.4');el.style.opacity='1';}
+function togCl(el){el.classList.toggle('done');el.querySelector('.clbox').textContent=el.classList.contains('done')?'✓':'';}
+function setStatus(el,t){el.parentElement.querySelectorAll('.so').forEach(s=>s.classList.remove('sg-g','sg-a','sg-r'));if(t==='g')el.classList.add('sg-g');else if(t==='a')el.classList.add('sg-a');else el.classList.add('sg-r');}
+function copyMsg(btn,msg){btn.textContent='✓';setTimeout(()=>btn.textContent='Copy',1500);if(navigator.clipboard)navigator.clipboard.writeText(msg);}
+function markCiDone(id,label,btn){const c=document.getElementById(id);c.classList.remove('ov','due','open');c.classList.add('done');btn.textContent=label+' saved ✓';btn.style.background='#1D9E75';btn.style.color='#0a3028';}
+function selSopt(el,scoreId,pts,max){el.closest('.sopts').querySelectorAll('.sopt').forEach(s=>s.classList.remove('sel'));el.classList.add('sel');const d=document.getElementById(scoreId);if(d)d.textContent=pts+'/'+max;updateChTotal();}
+function updateChTotal(){const t1=parseInt((document.getElementById('ch-t1')||{textContent:'0/8'}).textContent)||0;const t2=parseInt((document.getElementById('ch-t2')||{textContent:'0/6'}).textContent)||0;const t3=parseInt((document.getElementById('ch-t3')||{textContent:'0/6'}).textContent)||0;const tot=t1+t2+t3;const td=document.getElementById('ch-total');if(td)td.textContent=tot+'/20';}
+
+// CASE DATA
+const cases={
+  tan:{n:'Tan Wei Ling',stage:'Enquiry',sc:'#E24B4A',sb:'#2a0f0f',flag:'Unanswered 2h 14m',fields:[['Stage','Enquiry'],['Contact','WhatsApp'],['Received','2 hours 14 min ago'],['First-time','Yes']],tabs:['Profile','Reply'],works:()=>[replyW()]},
+  chen:{n:'Chen Li Fang',stage:'Enquiry',sc:'#EF9F27',sb:'#2a1800',flag:'',fields:[['Stage','Enquiry'],['Contact','Website'],['Received','45 min ago']],tabs:['Profile','Reply'],works:()=>[replyW()]},
+  kumar:{n:'Kumar Rajesh',stage:'Enquiry',sc:'#1D9E75',sb:'#0a3028',flag:'',fields:[['Stage','Enquiry'],['Source','Referral'],['Need','Elderly care']],tabs:['Profile','Reply'],works:()=>[replyW()]},
+  priya_c:{n:'Priya Sharma',stage:'Consultation',sc:'#7F77DD',sb:'#1e1a50',flag:'',fields:[['Stage','Consultation'],['When','Mon 2pm'],['Need','Newborn family']],tabs:['Profile','Consultation form'],works:()=>[consW()]},
+  lee:{n:'Lee Kah Wai',stage:'Consultation',sc:'#EF9F27',sb:'#2a1800',flag:'Amber concerns',fields:[['Stage','Consultation'],['Status','In review'],['Concern','Behaviour section flags']],tabs:['Profile','Consultation form'],works:()=>[consW()]},
+  lim:{n:'Lim Boon Keng',stage:'Matching',sc:'#E24B4A',sb:'#2a0f0f',flag:'Match report overdue',fields:[['Stage','Matching'],['Consultation','Green — passed yesterday'],['Alert','Report not sent — 24hr rule broken']],tabs:['Profile','Scorecard + report'],works:()=>[matchW()]},
+  chan:{n:'Chan Mei Ling',stage:'Matching',sc:'#EF9F27',sb:'#2a1800',flag:'Stale 4 days',fields:[['Stage','Matching'],['Last update','4 days ago'],['Action','Score remaining helpers today']],tabs:['Profile','Scorecard'],works:()=>[matchW()]},
+  wong:{n:'Wong Fei Hong',stage:'Interview',sc:'#EF9F27',sb:'#2a1800',flag:'Employer unconfirmed',fields:[['Stage','Interview'],['Interview','Thu 2:00pm'],['Helper','Nani Kusuma — confirmed ✓'],['Employer','Not confirmed — chase today']],tabs:['Profile','Interview prep'],works:()=>[intW(false)]},
+  sarah_z:{n:'Sarah Abdullah',stage:'Interview',sc:'#1D9E75',sb:'#0a3028',flag:'Both confirmed',fields:[['Stage','Interview'],['Interview','Wed 3:00pm'],['Helper','Dewi Lestari ✓'],['Employer','Confirmed ✓']],tabs:['Profile','Interview prep'],works:()=>[intW(true)]},
+  ng:{n:'Ng Bee Leng',stage:'Contract — Step 2',sc:'#EF9F27',sb:'#2a1800',flag:'Awaiting Admin docs',fields:[['Stage','Contract'],['Step 1','Employer docs ✓'],['Step 2','Admin to send docs'],['Step 3','Sign pending'],['Step 4','Deposit pending']],tabs:['Profile','Contract steps'],works:()=>[contractW('s2')]},
+  ali:{n:'Ali Hassan',stage:'Contract — Step 3',sc:'#7F77DD',sb:'#1e1a50',flag:'Awaiting signature',fields:[['Stage','Contract'],['Step 1','Employer docs ✓'],['Step 2','Admin docs sent ✓'],['Step 3','Employer reviewing — guide to sign'],['Step 4','Deposit pending']],tabs:['Profile','Contract steps'],works:()=>[contractW('s3')]},
+  rajan:{n:'Rajan Pillai',stage:'Post-deployment D7',sc:'#E24B4A',sb:'#2a0f0f',flag:'Day 7 overdue',fields:[['Stage','Post-deployment'],['Helper','Sri Wahyuni'],['Deployed','Mon 14 Apr'],['D7','Overdue — 1 day late']],tabs:['Profile','Day 7 check-in'],works:()=>[ciW('Rajan Pillai','Sri Wahyuni','D7','First week review','Hi Rajan, one week in already! How has it been going with Sri Wahyuni? Is she picking things up well? Any feedback you\'d like to share?','Hi Sri Wahyuni! One full week done — well done! How are you finding the duties? Is there anything you\'re finding difficult or want to talk through?')]},
+  sarah_ci:{n:'Sarah Abdullah',stage:'Post-deployment D3',sc:'#EF9F27',sb:'#2a1800',flag:'Day 3 due today',fields:[['Stage','Post-deployment'],['Helper','Fitri Lestari'],['Deployed','Tue 15 Apr'],['D3','Due today']],tabs:['Profile','Day 3 check-in'],works:()=>[ciW('Sarah Abdullah','Fitri Lestari','D3','Settling in welfare check','Hi Sarah! It\'s been 3 days since Fitri started — how is she settling in? Any questions or anything we can help with?','Hi Fitri! How are you feeling? Is everything okay in the new home? Please don\'t hesitate to message me if you need anything at all.')]},
+  priya_ci:{n:'Priya Nair',stage:'Post-deployment M9',sc:'#7F77DD',sb:'#1e1a50',flag:'Month 9 due Fri',fields:[['Stage','Post-deployment'],['Helper','Dewi Rahayu'],['Deployed','Jul 2025'],['M9','Due Friday']],tabs:['Profile','Month 9 check-in'],works:()=>[ciW('Priya Nair','Dewi Rahayu','M9','Mid-contract stability check','Hi Priya, 9 months in — almost halfway! How are things going? Any changes in the household coming up that we should know about?','Hi Dewi! 9 months done — you\'re doing so well! How are you feeling? Is there anything you\'d like to talk about?')]}
+};
+const helpers={
+  siti_g3:{n:'Siti Nurhaliza',gate:'Gate 3 — scheduled',sc:'#1D9E75',sb:'#0a3028',flag:'G2: No flags',fields:[['Age','26'],['Status','New (Fresher)'],['G3 interview','Mon 11:00am'],['G2 handover','No flags · SGD 620']],tabs:['Profile','Gate 3 interview'],works:()=>[g3W()]},
+  lastri_g3:{n:'Lastri Dewi',gate:'Gate 3 — salary flag',sc:'#EF9F27',sb:'#2a1800',flag:'G2: Salary SGD 700',fields:[['Age','31'],['Status','Ex-SG'],['G3 interview','Tomorrow 11am'],['G2 flag','Salary SGD 700 — above market']],tabs:['Profile','Gate 3 interview'],works:()=>[g3W()]},
+  wati_a:{n:'Wati Suryani',gate:'Available for matching',sc:'#1D9E75',sb:'#0a3028',flag:'',fields:[['Salary','SGD 650'],['Availability','Immediate'],['Skills','Childcare, cooking, housework'],['Hard limits','No bedridden care']],tabs:['Profile','Section P + match'],works:()=>[availW()]},
+  dewi_a:{n:'Dewi Lestari',gate:'Available for matching',sc:'#1D9E75',sb:'#0a3028',flag:'',fields:[['Salary','SGD 660'],['Availability','Immediate'],['Skills','Elderly care, cooking'],['Hard limits','None stated']],tabs:['Profile','Section P + match'],works:()=>[availW()]},
+  sri_a:{n:'Sri Wahyuni',gate:'Available',sc:'#1D9E75',sb:'#0a3028',flag:'',fields:[['Salary','SGD 620'],['Availability','2 weeks'],['Skills','Childcare, housework']],tabs:['Profile','Section P + match'],works:()=>[availW()]},
+  rini_a:{n:'Rini Hartati',gate:'Available',sc:'#1D9E75',sb:'#0a3028',flag:'',fields:[['Salary','SGD 620'],['Availability','Immediate'],['Skills','Newborn, childcare']],tabs:['Profile','Section P + match'],works:()=>[availW()]},
+  wulan_a:{n:'Wulan Sari',gate:'Available',sc:'#1D9E75',sb:'#0a3028',flag:'',fields:[['Salary','SGD 640'],['Availability','1 week'],['Skills','Cooking, elderly']],tabs:['Profile','Section P + match'],works:()=>[availW()]},
+  nani_a:{n:'Nani Kusuma',gate:'Available',sc:'#1D9E75',sb:'#0a3028',flag:'',fields:[['Salary','SGD 630'],['Availability','1 week'],['Skills','Housework, childcare']],tabs:['Profile','Section P + match'],works:()=>[availW()]},
+  fitri_a:{n:'Fitri Lestari',gate:'Available',sc:'#1D9E75',sb:'#0a3028',flag:'',fields:[['Salary','SGD 630'],['Availability','Immediate'],['Skills','Cooking, housework']],tabs:['Profile','Section P + match'],works:()=>[availW()]},
+  lastri_a:{n:'Lastri Dewi',gate:'Available',sc:'#1D9E75',sb:'#0a3028',flag:'',fields:[['Salary','SGD 640'],['Availability','1 week'],['Skills','Elderly, cooking']],tabs:['Profile','Section P + match'],works:()=>[availW()]},
+  ani_a:{n:'Ani Rahayu',gate:'Available — monitor',sc:'#EF9F27',sb:'#2a1800',flag:'Family concern',fields:[['Salary','SGD 630'],['Availability','2 weeks'],['Skills','Childcare, cooking'],['Flag','Family concern — monitor']],tabs:['Profile','Section P + match'],works:()=>[availW()]}
+};
+
+// WORK BUILDERS
+function replyW(){return`<div style="font-size:10px;color:#E24B4A;background:#2a0f0f;border:1px solid #E24B4A;border-radius:5px;padding:6px 8px;margin-bottom:8px">Reply within 2 hours. SOP rule.</div><div class="sh">Pre-written reply template</div><div style="background:#1e1a50;border:1px solid #534AB7;border-radius:5px;padding:9px 11px;font-size:10px;color:#CECBF6;line-height:1.7;margin-bottom:8px;position:relative"><button style="position:absolute;top:5px;right:5px;padding:2px 7px;background:#534AB7;border:none;border-radius:4px;color:#EEEDFE;font-size:8px;font-weight:700;cursor:pointer;font-family:Arial,sans-serif" onclick="this.textContent='✓';setTimeout(()=>this.textContent='Copy',1500)">Copy</button>"Hi [Name], thank you for reaching out to Guardian Angel! I'd love to learn more about what you're looking for so we can find the perfect match. Are you available for a quick 15-minute call this week?"</div><button class="abtn a-p" onclick="alert('Marked as replied. Case moves to Consultation stage.')">Mark as replied → Consultation</button>`;}
+function consW(){return`<div class="qprog"><div class="qptop"><span id="c-lbl">S1 — Employer details</span><span>1 of 5</span></div><div class="qpbar"><div class="qpfill" id="c-prog" style="width:20%"></div></div><div class="secpips">${[0,1,2,3,4].map((i)=>`<div class="spp ${i===0?'active':''}" id="cp${i}"></div>`).join('')}</div></div>
+<div class="qsec active" id="cc0"><div style="font-size:11px;font-weight:700;color:#CECBF6;margin-bottom:8px">Section 1 — Employer details</div>
+<div class="qi"><div class="ql">Full name</div><input class="qin" placeholder="Employer full name"></div>
+<div class="qi"><div class="ql">Contact number</div><input class="qin" placeholder="Phone"></div>
+<div class="qi"><div class="ql">Preferred contact</div><div class="qopts"><div class="qo" onclick="selO(this)">WhatsApp</div><div class="qo" onclick="selO(this)">Email</div><div class="qo" onclick="selO(this)">Call</div></div></div>
+<div class="qi"><div class="ql">How did they hear about Guardian Angel?</div><input class="qin" placeholder="Source..."></div>
+<div class="qi"><div class="ql">First-time employer?</div><div class="qopts"><div class="qo" onclick="selO(this)">Yes</div><div class="qo" onclick="selO(this)">No</div></div></div>
+<div class="qnav"><button class="qbp" style="visibility:hidden">Back</button><button class="qbn" onclick="cNav(0,1)">Next — Duties →</button></div></div>
+<div class="qsec" id="cc1"><div style="font-size:11px;font-weight:700;color:#CECBF6;margin-bottom:8px">Part 1A — Duties & preferences</div>
+<div class="qi"><div class="ql">Main duties — tick all that apply</div><div class="cb-grid">${['Housekeeping','Cooking','Childcare','Newborn care','Elderly care','Pet care','Laundry','Groceries'].map(d=>`<div class="cb" onclick="this.classList.toggle('sel');this.querySelector('.cbbox').textContent=this.classList.contains('sel')?'✓':''"><div class="cbbox"></div>${d}</div>`).join('')}</div></div>
+<div class="qi"><div class="ql">Monthly salary budget (SGD)</div><input class="qin" placeholder="e.g. 600–650"></div>
+<div class="qi"><div class="ql">Personality preference</div><div class="qopts"><div class="qo" onclick="selO(this)">Quiet & independent</div><div class="qo" onclick="selO(this)">Warm & chatty</div><div class="qo" onclick="selO(this)">Energetic</div><div class="qo" onclick="selO(this)">Calm & steady</div></div></div>
+<div class="qnav"><button class="qbp" onclick="cNav(1,0)">← Back</button><button class="qbn" onclick="cNav(1,2)">Next — Household →</button></div></div>
+<div class="qsec" id="cc2"><div style="font-size:11px;font-weight:700;color:#CECBF6;margin-bottom:8px">Part 1B — Household</div>
+<div class="qi"><div class="ql">Who lives in your home?</div><textarea class="qin" rows="2" placeholder="Adults, children, elderly..."></textarea></div>
+<div class="qi"><div class="ql">Type of home</div><div class="qopts"><div class="qo" onclick="selO(this)">HDB 3-room</div><div class="qo" onclick="selO(this)">HDB 4/5-room</div><div class="qo" onclick="selO(this)">Condo</div><div class="qo" onclick="selO(this)">Landed</div></div></div>
+<div class="qi"><div class="ql">Room for helper?</div><div class="qopts"><div class="qo" onclick="selO(this)">Yes — own room</div><div class="qo" onclick="selO(this)">Shared</div><div class="qo" onclick="selO(this)">Living room</div></div></div>
+<div class="qnav"><button class="qbp" onclick="cNav(2,1)">← Back</button><button class="qbn" onclick="cNav(2,3)">Next — Living conditions →</button></div></div>
+<div class="qsec" id="cc3"><div style="font-size:11px;font-weight:700;color:#CECBF6;margin-bottom:8px">Part 2A — Living conditions & cultural fit</div>
+<div style="font-size:9px;background:#2a0f0f;color:#F09595;border:1px solid #E24B4A;border-radius:4px;padding:4px 7px;margin-bottom:6px">⚑ Red flag: sofa sleeping, no proper bed, total restriction on helper's faith, food rationing</div>
+<div class="qi"><div class="ql">Where will helper sleep?</div><div class="qopts"><div class="qo" onclick="selO(this)">Own room with door</div><div class="qo" onclick="selO(this)">Shared room</div><div class="qo" onclick="selO(this)">Living room / sofa</div></div></div>
+<div class="qi"><div class="ql">Household dietary requirements</div><div class="qopts"><div class="qo" onclick="selO(this)">Halal</div><div class="qo" onclick="selO(this)">Vegetarian</div><div class="qo" onclick="selO(this)">No pork</div><div class="qo" onclick="selO(this)">No restrictions</div></div></div>
+<div class="qi"><div class="ql">What will helper eat?</div><div class="qopts"><div class="qo" onclick="selO(this)">Eats with family</div><div class="qo" onclick="selO(this)">Separate meals</div><div class="qo" onclick="selO(this)">Prepares own food</div><div class="qo" onclick="selO(this)">Eats after family</div></div></div>
+<div class="qnav"><button class="qbp" onclick="cNav(3,2)">← Back</button><button class="qbn" onclick="cNav(3,4)">Next — Attitude + verdict →</button></div></div>
+<div class="qsec" id="cc4"><div style="font-size:11px;font-weight:700;color:#CECBF6;margin-bottom:8px">Part 2B — Attitude + overall verdict</div>
+<div style="font-size:9px;color:#4a7a65;background:#0a0d1e;border-radius:4px;padding:5px 7px;margin-bottom:8px">Listen to tone not just words. Note hesitation, irritation, red flags.</div>
+<div class="qi"><div class="ql">Have you had a helper before? Why did each one leave?</div><textarea class="qin" rows="2" placeholder="Watch: vague or blame-heavy..."></textarea></div>
+<div class="qi"><div class="ql">How do you handle it when something isn't done right?</div><textarea class="qin" rows="2" placeholder="Watch: anger, threats, salary deductions..."></textarea></div>
+<div class="qi"><div class="ql">How do you feel about rest days?</div><textarea class="qin" rows="2" placeholder="Watch: resistance, offers compensation instead..."></textarea></div>
+<div class="qi"><div class="ql">Will helper work in your household only?</div><div class="qopts"><div class="qo" onclick="selO(this)">Yes — household only</div><div class="qo" onclick="selO(this)">Mentions other locations</div></div></div>
+<div style="font-size:9px;background:#2a0f0f;color:#F09595;border:1px solid #E24B4A;border-radius:4px;padding:4px 7px;margin:4px 0 8px">⚑ Other locations = illegal arrangement — Red verdict immediately</div>
+<div class="sh">Overall verdict</div>
+<div class="verdicts"><div class="vbtn vg" onclick="selV(this)">Green<br><span style="font-size:9px;font-weight:400">Proceed</span></div><div class="vbtn va" onclick="selV(this)">Amber<br><span style="font-size:9px;font-weight:400">Caution</span></div><div class="vbtn vr" onclick="selV(this)">Red<br><span style="font-size:9px;font-weight:400">Do not place</span></div></div>
+<div class="qnav"><button class="qbp" onclick="cNav(4,3)">← Back</button><button class="qbs" onclick="alert('Consultation submitted.\nGreen/Amber → Matching stage.\nRed → decline message ready.')">Submit consultation</button></div></div>`;}
+const cLabels=['S1 — Employer details','Part 1A — Duties','Part 1B — Household','Part 2A — Living conditions','Part 2B — Verdict'];
+function cNav(cur,nxt){document.getElementById('cc'+cur).classList.remove('active');document.getElementById('cc'+nxt).classList.add('active');const pct=Math.round(((nxt+1)/5)*100);const pb=document.getElementById('c-prog');if(pb)pb.style.width=pct+'%';const lb=document.getElementById('c-lbl');if(lb)lb.textContent=cLabels[nxt];for(let i=0;i<5;i++){const p=document.getElementById('cp'+i);if(p){p.classList.remove('active','done');if(i<nxt)p.classList.add('done');else if(i===nxt)p.classList.add('active');}}}
+function matchW(){return`<div style="font-size:10px;color:#CECBF6;background:#1e1a50;border:1px solid #534AB7;border-radius:5px;padding:6px 8px;margin-bottom:8px">Score helpers against employer requirements. Blockers first. Tier 1/2/3 scoring. Auto-generates customer match report.</div>
+<div class="sh">Employer requirements</div>
+<div style="background:#0a0d1e;border:1px solid #2d2870;border-radius:5px;padding:8px 10px;font-size:10px;color:#4a7a65;line-height:1.8;margin-bottom:8px">Duties: Childcare + cooking + housework · Budget: SGD 600–650 · Halal household · Indonesian preferred · Warm personality</div>
+<div class="sh">Scores (3 helpers scored)</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px">
+<div style="background:#0a3028;border:1px solid #1D9E75;border-radius:6px;padding:9px;text-align:center"><div style="font-size:10px;font-weight:700;color:#9FE1CB">Wati Suryani</div><div style="font-size:22px;font-weight:700;color:#1D9E75">19</div><div style="font-size:8px;color:#4a7a65">/20 · Strong ✓</div></div>
+<div style="background:#1e1a50;border:1px solid #534AB7;border-radius:6px;padding:9px;text-align:center"><div style="font-size:10px;font-weight:700;color:#CECBF6">Dewi Lestari</div><div style="font-size:22px;font-weight:700;color:#AFA9EC">16</div><div style="font-size:8px;color:#4a7a65">/20 · Strong ✓</div></div>
+<div style="background:#1e1a50;border:1px solid #534AB7;border-radius:6px;padding:9px;text-align:center"><div style="font-size:10px;font-weight:700;color:#CECBF6">Sri Wahyuni</div><div style="font-size:22px;font-weight:700;color:#AFA9EC">13</div><div style="font-size:8px;color:#4a7a65">/20 · Acceptable</div></div>
+</div>
+<div style="background:#0a3028;border:1px solid #1D9E75;border-radius:5px;padding:6px 8px;font-size:9px;color:#9FE1CB;margin-bottom:8px">Rule met ✓ — 2 of 3 score 16+ (Wati 19, Dewi 16)</div>
+<button class="abtn a-p" onclick="alert('Match report auto-generated.\nSent to employer.\nCase moves to Interview stage.')">Generate report + send to employer</button>`;}
+function intW(confirmed){return`${!confirmed?`<div class="amber-box">Employer not confirmed. Chase today.</div>`:`<div class="info-box">Both confirmed ✓ · Join 5 min early · Do not take sides</div>`}
+<div class="sh">Pre-interview checklist</div>
+<div class="clrow ${confirmed?'done':''}" onclick="togCl(this)"><div class="clbox">${confirmed?'✓':''}</div>Employer confirmed via WhatsApp</div>
+<div class="clrow done" onclick="togCl(this)"><div class="clbox">✓</div>Helper confirmed via HC</div>
+<div class="clrow done" onclick="togCl(this)"><div class="clbox">✓</div>Zoom link sent to both</div>
+<div class="sh">Facilitation guide</div>
+<div style="background:#0a0d1e;border:1px solid #2d2870;border-radius:5px;padding:8px 10px;font-size:10px;color:#4a7a65;line-height:1.8;margin-bottom:8px"><b style="color:#CECBF6">Before:</b> Brief helper on employer profile. Join 5 min early.<br><b style="color:#CECBF6">During:</b> Let employer lead. Do not take sides. Do not answer for helper.<br><b style="color:#CECBF6">After:</b> Ask each party separately. Written confirmation required from both.</div>
+<div class="sh">Post-interview outcome</div>
+<div class="verdicts"><div class="vbtn vg" onclick="selV(this)">Both agreed<br><span style="font-size:9px;font-weight:400">→ Contract</span></div><div class="vbtn va" onclick="selV(this)">No match<br><span style="font-size:9px;font-weight:400">→ Next helper</span></div><div class="vbtn" style="background:#1e1a50;color:#AFA9EC;border:2px solid #534AB7" onclick="selV(this)">Hold<br><span style="font-size:9px;font-weight:400">→ Flag mgmt</span></div></div>
+<button class="abtn a-p" style="margin-top:8px" onclick="alert('Outcome saved. Both agreed → Contract stage unlocked.')">Save outcome</button>`;}
+function contractW(step){const s2=step==='s2',s3=step==='s3';
+return`<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:4px;margin-bottom:10px">
+<div style="background:#0a3028;border:1px solid #1D9E75;border-radius:5px;padding:6px;text-align:center"><div style="font-size:9px;color:#1D9E75;font-weight:700">Step 1</div><div style="font-size:9px;color:#9FE1CB">Employer docs</div><div style="font-size:8px;color:#1D9E75">Done ✓</div></div>
+<div style="background:${s2?'#2a1800':'#0a3028'};border:1px solid ${s2?'#EF9F27':'#1D9E75'};border-radius:5px;padding:6px;text-align:center"><div style="font-size:9px;color:${s2?'#EF9F27':'#1D9E75'};font-weight:700">Step 2</div><div style="font-size:9px;color:${s2?'#FAC775':'#9FE1CB'}">Admin docs</div><div style="font-size:8px;color:${s2?'#EF9F27':'#1D9E75'}">${s2?'Active':'Done ✓'}</div></div>
+<div style="background:${s3?'#1e1a50':'#1a1a2e'};border:1px solid ${s3?'#534AB7':'#333'};border-radius:5px;padding:6px;text-align:center"><div style="font-size:9px;color:${s3?'#AFA9EC':'#666'};font-weight:700">Step 3</div><div style="font-size:9px;color:${s3?'#CECBF6':'#444'}">Sign contract</div><div style="font-size:8px;color:${s3?'#AFA9EC':'#444'}">${s3?'Active':'Pending'}</div></div>
+<div style="background:#1a1a2e;border:1px solid #333;border-radius:5px;padding:6px;text-align:center"><div style="font-size:9px;color:#666;font-weight:700">Step 4</div><div style="font-size:9px;color:#444">Deposit + Admin</div><div style="font-size:8px;color:#444">Pending</div></div>
+</div>
+${s2?`<div class="sh">Step 1 — Employer documents ✓</div>
+<div class="clrow done"><div class="clbox">✓</div>NRIC / passport copy</div>
+<div class="clrow done"><div class="clbox">✓</div>Proof of address</div>
+<div class="sh">Step 2 — Get Admin to send documents to employer</div>
+<div class="amber-box">Notify Admin to send: employment contract, MOM cost summary, IPA letter template, levy information sheet.</div>
+<div class="clrow" onclick="togCl(this)"><div class="clbox"></div>Admin notified to prepare and send documents</div>
+<div class="clrow" onclick="togCl(this)"><div class="clbox"></div>Employment contract sent by Admin</div>
+<div class="clrow" onclick="togCl(this)"><div class="clbox"></div>MOM cost summary sent</div>
+<div class="clrow" onclick="togCl(this)"><div class="clbox"></div>Employer confirms documents received</div>
+<button class="abtn a-p" onclick="alert('Admin notified to send documents.\nStep 2 in progress.')">Notify Admin to send documents</button>`:''}
+${s3?`<div class="sh">Step 3 — Convince employer to sign</div>
+<div style="background:#0a0d1e;border:1px solid #2d2870;border-radius:5px;padding:8px 10px;font-size:10px;color:#4a7a6 5;line-height:1.8;margin-bottom:8px"><b style="color:#CECBF6">What to cover:</b> Walk through every clause. Explain levy, rest days, MOM obligations. Confirm 2-year commitment. Answer all questions. Do not rush.</div>
+<div class="clrow" onclick="togCl(this)"><div class="clbox"></div>Contract walk-through call completed</div>
+<div class="clrow" onclick="togCl(this)"><div class="clbox"></div>All employer questions answered</div>
+<div class="clrow" onclick="togCl(this)"><div class="clbox"></div>Contract signed by employer</div>
+<div class="clrow" onclick="togCl(this)"><div class="clbox"></div>Signed copy received by Guardian Angel</div>
+<button class="abtn a-p" onclick="alert('Step 3 saved. Step 4 unlocked: deposit collection + Admin handover.')">Save signing → Unlock Step 4</button>
+<div class="sh" style="margin-top:10px">Step 4 — Deposit + Admin handover</div>
+<div class="clrow" onclick="togCl(this)"><div class="clbox"></div>Deposit amount agreed</div>
+<div class="clrow" onclick="togCl(this)"><div class="clbox"></div>Deposit collected</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px"><div class="qi"><div class="ql">Amount (SGD)</div><input class="qin" placeholder="e.g. 500"></div><div class="qi"><div class="ql">Payment method</div><div class="qopts" style="flex-wrap:wrap"><div class="qo" onclick="selO(this)">Cash</div><div class="qo" onclick="selO(this)">PayNow</div><div class="qo" onclick="selO(this)">Bank transfer</div></div></div></div>
+<div class="clrow" onclick="togCl(this)"><div class="clbox"></div>Written confirmation from employer</div>
+<div class="clrow" onclick="togCl(this)"><div class="clbox"></div>Written confirmation from helper (via HC)</div>
+<button class="abtn a-g" onclick="alert('Deposit confirmed!\nCase handed to Admin automatically.\nAdmin notified to begin MOM application.\nPost-deployment D3–M21 check-in schedule set.')">Confirm deposit → Hand to Admin + set D3–M21 reminders</button>`:''}
+`;}
+function ciW(emp,hlp,label,purpose,empMsg,hlpMsg){return`<div style="font-size:10px;color:#CECBF6;background:#1e1a50;border:1px solid #534AB7;border-radius:5px;padding:6px 8px;margin-bottom:8px">${label} — ${purpose} · Send separate WhatsApp to employer and helper</div>
+<div style="font-weight:700;font-size:10px;color:#CECBF6;margin-bottom:5px;display:flex;align-items:center;gap:6px"><span style="background:#1e1a50;border:1px solid #534AB7;padding:2px 7px;border-radius:4px;font-size:9px">Employer</span> ${emp}</div>
+<div class="msg-tmpl mt-emp"><button class="copy-btn cp-p" onclick="this.textContent='✓';setTimeout(()=>this.textContent='Copy',1500)">Copy</button>"${empMsg}"</div>
+<div class="status-row"><span class="sl">Employer:</span><span class="so" onclick="setStatus(this,'g')">All good</span><span class="so" onclick="setStatus(this,'a')">Minor concern</span><span class="so" onclick="setStatus(this,'r')">Needs follow-up</span></div>
+<textarea style="width:100%;background:#0a0d1e;border:1px solid #2d2870;border-radius:4px;padding:5px 7px;font-size:10px;color:#ddd;font-family:Arial,sans-serif;resize:none;margin-top:5px" rows="2" placeholder="Employer notes..."></textarea>
+<div style="font-weight:700;font-size:10px;color:#9FE1CB;margin:10px 0 5px;display:flex;align-items:center;gap:6px"><span style="background:#0a3028;border:1px solid #1D9E75;padding:2px 7px;border-radius:4px;font-size:9px">Helper</span> ${hlp}</div>
+<div class="msg-tmpl mt-hlp"><button class="copy-btn cp-g" onclick="this.textContent='✓';setTimeout(()=>this.textContent='Copy',1500)">Copy</button>"${hlpMsg}"</div>
+<div class="status-row"><span class="sl">Helper:</span><span class="so" onclick="setStatus(this,'g')">All good</span><span class="so" onclick="setStatus(this,'a')">Minor concern</span><span class="so" onclick="setStatus(this,'r')">Needs follow-up</span></div>
+<textarea style="width:100%;background:#0a0d1e;border:1px solid #2d2870;border-radius:4px;padding:5px 7px;font-size:10px;color:#ddd;font-family:Arial,sans-serif;resize:none;margin-top:5px" rows="2" placeholder="Helper notes..."></textarea>
+<button class="abtn a-p" style="margin-top:8px" onclick="alert('${label} check-in saved.\nBoth responses logged in GHL.\nNext check-in reminder auto-set.')">Save ${label} check-in — mark as done</button>`;}
+function g3W(){return`<div class="qprog"><div class="qptop"><span id="g3-lbl">Opening — re-confirmation</span><span>1 of 7</span></div><div class="qpbar"><div class="qpfill" id="g3-prog" style="width:14%"></div></div><div class="secpips">${[0,1,2,3,4,5,6].map((i)=>`<div class="spp ${i===0?'active':''}" id="g3p${i}"></div>`).join('')}</div></div>
+<div class="qsec active" id="g3s0"><div style="font-size:9px;background:#0a3028;border:1px solid #1D9E75;border-radius:4px;padding:4px 7px;margin-bottom:8px;color:#9FE1CB">Read Gate 2 handover before this call. Conduct entirely in English.</div>
+<div class="qi"><div class="ql">O1 Confirm full name</div><input class="qin" placeholder="Name..."></div>
+<div class="qi"><div class="ql">O2 Status confirmed</div><div class="qopts"><div class="qo" onclick="selO(this)">New (Fresher)</div><div class="qo" onclick="selO(this)">Experienced</div><div class="qo" onclick="selO(this)">Ex-SG</div><div class="qo" onclick="selO(this)">Ex-Abroad</div><div class="qo" onclick="selO(this)">Transfer</div></div></div>
+<div class="qi"><div class="ql">O3 Salary still same?</div><div class="qopts"><div class="qo" onclick="selO(this)">Yes — same</div><div class="qo" onclick="selO(this)">No — changed</div></div></div>
+<div class="qnav"><button class="qbp" style="visibility:hidden">Back</button><button class="qbn" onclick="g3Nav(0,1)">Next — Consistency →</button></div></div>
+<div class="qsec" id="g3s1"><div class="qi"><div class="ql">V1a Cross-check previous employer dates from G2</div><textarea class="qin" rows="2" placeholder="Notes..."></textarea></div>
+<div class="qi"><div class="ql">V1b Key point from G2 — probe deeper</div><textarea class="qin" rows="2" placeholder="Notes..."></textarea></div>
+<div class="qi"><div class="ql">V1c Any G2 red flag — ask directly</div><textarea class="qin" rows="2" placeholder="Flag if she contradicts G2..."></textarea></div>
+<div class="qnav"><button class="qbp" onclick="g3Nav(1,0)">← Back</button><button class="qbn" onclick="g3Nav(1,2)">Next — English test →</button></div></div>
+<div class="qsec" id="g3s2"><div style="font-size:9px;background:#2a1800;border:1px solid #EF9F27;border-radius:4px;padding:4px 7px;margin-bottom:8px;color:#FAC775">Conduct entirely in English. Do not switch language.</div>
+<div class="qi"><div class="ql">V2a Where from, work background, why Singapore?</div><textarea class="qin" rows="2" placeholder="Listen: structure, vocab, confidence..."></textarea></div>
+<div class="qi"><div class="ql">V2b Cook dinner for 4 people tonight — how would you plan?</div><textarea class="qin" rows="2" placeholder="Notes..."></textarea></div>
+<div class="qi"><div class="ql">V2d Describe yourself in 3 sentences</div><textarea class="qin" rows="2" placeholder="For marketing profile..."></textarea></div>
+<div class="qi"><div class="ql">English rating</div><div class="qopts"><div class="qo" onclick="selO(this)">Below threshold</div><div class="qo" onclick="selO(this)">Basic</div><div class="qo" onclick="selO(this)">Conversational</div><div class="qo" onclick="selO(this)">Fluent</div></div></div>
+<div class="qnav"><button class="qbp" onclick="g3Nav(2,1)">← Back</button><button class="qbn" onclick="g3Nav(2,3)">Next — Scenarios →</button></div></div>
+<div class="qsec" id="g3s3"><div style="font-size:9px;color:#4a7a65;background:#0a0d1e;border-radius:4px;padding:4px 7px;margin-bottom:8px">Pick 2–3 scenarios. Do not ask all 5.</div>
+${['V4a — Conflicting instructions from employer vs parent','V4b — Not well but full duties expected','V4c — Dinner party until 11pm','V4d — Broke something expensive','V4e — Child crying, employer unreachable'].map(s=>`<div style="background:#0a0d1e;border:1px solid #2d2870;border-radius:5px;padding:6px 8px;margin-bottom:4px;cursor:pointer;font-size:10px;color:#AFA9EC" onclick="this.style.borderColor='#534AB7';this.style.background='#1e1a50'">${s}</div>`).join('')}
+<div class="qi" style="margin-top:6px"><div class="ql">Scenario notes</div><textarea class="qin" rows="2" placeholder="Which asked + key observations..."></textarea></div>
+<div class="qnav"><button class="qbp" onclick="g3Nav(3,2)">← Back</button><button class="qbn" onclick="g3Nav(3,4)">Next — Attitude + Section P →</button></div></div>
+<div class="qsec" id="g3s4"><div class="qi"><div class="ql">V5b 3 words a previous employer would use to describe her</div><textarea class="qin" rows="2" placeholder="Notes..."></textarea></div>
+<div class="qi"><div class="ql">Likeability — eye contact, warmth, confidence on camera</div><textarea class="qin" rows="2" placeholder="Your overall read..."></textarea></div>
+<div class="qi"><div class="ql">Section P — Duties willing to do</div><div class="cb-grid">${['Cleaning','Cooking','Childcare','Newborn','Elderly','Special needs','Laundry','Groceries'].map(d=>`<div class="cb" onclick="this.classList.toggle('sel');this.querySelector('.cbbox').textContent=this.classList.contains('sel')?'✓':''"><div class="cbbox"></div>${d}</div>`).join('')}</div></div>
+<div class="qi"><div class="ql">P2 Any duty she refuses?</div><textarea class="qin" rows="1" placeholder="Hard limit — record exactly..."></textarea></div>
+<div class="qi"><div class="ql">P7 Can handle pork?</div><div class="qopts"><div class="qo" onclick="selO(this)">Yes</div><div class="qo" onclick="selO(this)">No</div></div></div>
+<div class="qi"><div class="ql">P11 Comfortable with pets?</div><div class="qopts"><div class="qo" onclick="selO(this)">Yes</div><div class="qo" onclick="selO(this)">No</div><div class="qo" onclick="selO(this)">Depends</div></div></div>
+<div class="qnav"><button class="qbp" onclick="g3Nav(4,3)">← Back</button><button class="qbn" onclick="g3Nav(4,5)">Next — M1–M3 →</button></div></div>
+<div class="qsec" id="g3s5"><div class="qi"><div class="ql">M1 Primary employer type match</div><div class="qopts" style="flex-wrap:wrap"><div class="qo" onclick="selO(this)">Young couple</div><div class="qo" onclick="selO(this)">Newborn family</div><div class="qo" onclick="selO(this)">Young family</div><div class="qo" onclick="selO(this)">Elderly care</div><div class="qo" onclick="selO(this)">School-age</div><div class="qo" onclick="selO(this)">Single employer</div></div></div>
+<div class="qi"><div class="ql">M2 Salary assessment</div><div class="qopts"><div class="qo" onclick="selO(this)">Realistic</div><div class="qo" onclick="selO(this)">Too high</div><div class="qo" onclick="selO(this)">Below market</div></div></div>
+<div class="qi"><div class="ql">M3a Ready to market?</div><div class="qopts"><div class="qo" onclick="selO(this)">Pass</div><div class="qo" onclick="selO(this)">Hold</div><div class="qo" onclick="selO(this)">Fail</div></div></div>
+<div class="qi"><div class="ql">M3b Strongest selling points (2–3)</div><textarea class="qin" rows="2" placeholder="Notes..."></textarea></div>
+<div class="qi"><div class="ql">M3d Do NOT match with</div><textarea class="qin" rows="1" placeholder="Employer types to avoid..."></textarea></div>
+<div class="qnav"><button class="qbp" onclick="g3Nav(5,4)">← Back</button><button class="qbn" onclick="g3Nav(5,6)">Next — Closing →</button></div></div>
+<div class="qsec" id="g3s6">
+<div class="clrow" onclick="togCl(this)"><div class="clbox"></div>What MOM is and their role</div>
+<div class="clrow" onclick="togCl(this)"><div class="clbox"></div>Rest day entitlement by law</div>
+<div class="clrow" onclick="togCl(this)"><div class="clbox"></div>What the levy is — paid by employer</div>
+<div class="clrow" onclick="togCl(this)"><div class="clbox"></div>FDW Settling-In Programme on arrival</div>
+<div class="qi" style="margin-top:6px"><div class="ql">C1 Any questions from helper?</div><textarea class="qin" rows="2" placeholder="Notes..."></textarea></div>
+<div class="qi"><div class="ql">Gate 3 assessment notes + verdict</div><textarea class="qin" rows="2" placeholder="Verdict, flags, employer match..."></textarea></div>
+<div class="verdicts"><div class="vbtn vg" onclick="selV(this)">Pass → G4</div><div class="vbtn va" onclick="selV(this)">Hold</div><div class="vbtn vr" onclick="selV(this)">Fail</div></div>
+<div class="qnav"><button class="qbp" onclick="g3Nav(6,5)">← Back</button><button class="qbs" onclick="alert('Gate 3 submitted.\nPass → HC notified to begin Gate 4.\nSection P locked to helper record.')">Submit Gate 3</button></div></div>`;}
+const g3Labels=['Opening','Consistency check','English test','Scenarios','Attitude + Section P','M1–M3','Closing + verdict'];
+function g3Nav(cur,nxt){const pct=Math.round(((nxt+1)/7)*100);const pb=document.getElementById('g3-prog');if(pb)pb.style.width=pct+'%';const lb=document.getElementById('g3-lbl');if(lb)lb.textContent=g3Labels[nxt];const cs=document.getElementById('g3s'+cur);const ns=document.getElementById('g3s'+nxt);if(cs)cs.classList.remove('active');if(ns)ns.classList.add('active');for(let i=0;i<7;i++){const p=document.getElementById('g3p'+i);if(p){p.classList.remove('active','done');if(i<nxt)p.classList.add('done');else if(i===nxt)p.classList.add('active');}}}
+function availW(){return`<div class="sh">Gate 3 Section P — Hard limits locked on record</div><div style="background:#0a0d1e;border:1px solid #1D9E75;border-radius:5px;padding:9px 11px;font-size:10px;color:#4a7a65;line-height:1.8;margin-bottom:8px">Duties ✓: Cooking, housework, childcare, elderly<br>Cannot do: Bedridden care (hard limit)<br>Food: Halal only · No pork handling<br>Pets: Comfortable with cats · Not dogs<br>Nationality comfort: Any household<br>Hard limits locked P16 ✓</div><div class="sh">G3 internal notes (M1–M3)</div><div style="background:#0a0d1e;border:1px solid #2d2870;border-radius:5px;padding:9px 11px;font-size:10px;color:#4a7a65;line-height:1.8;margin-bottom:8px">Best match: Young family / school-age children<br>Salary: Realistic<br>Do NOT match with: Bedridden elderly, dog household<br>Selling points: Warm personality, strong cooking, experienced</div><button class="abtn a-p" onclick="alert('Added to employer shortlist.\nVisible in matching scorecard.')">Add to employer shortlist</button>`;}
+
+function renderDrawer(d,isHelper){
+  const flagHtml=d.flag?`<span style="font-size:9px;font-weight:700;padding:2px 7px;border-radius:5px;background:${d.sb};color:${d.sc};border:1px solid ${d.sc};margin-left:5px">${d.flag}</span>`:'';
+  const tabsHtml=d.tabs.map((t,i)=>`<div class="dtab ${i===0?'active':''}" onclick="swTab(this,'ddp-${i}')">${t}</div>`).join('');
+  const fieldsHtml=d.fields.map(f=>`<div class="pf"><span class="pfl">${f[0]}</span><span class="pfr">${f[1]}</span></div>`).join('');
+  const works=d.works();
+  const extraPanels=works.map((w,i)=>`<div class="dpanel" id="ddp-${i+1}">${w}</div>`).join('');
+  document.getElementById('dc').innerHTML=`<div class="dhead"><div class="dhtop"><div class="dhname">${d.n}</div><button class="dhclose" onclick="closeDrawer()">✕</button></div><div class="dhstage">${isHelper?'Helper':'Employer'} · <span class="sbadge" style="background:${d.sb};color:${d.sc};border:1px solid ${d.sc}">${isHelper?d.gate:d.stage}</span>${flagHtml}</div></div><div class="dtabs">${tabsHtml}</div><div class="dpanel active" id="ddp-0">${fieldsHtml}${d.tabs.length>1?`<button class="abtn a-p" style="margin-top:8px" onclick="swIdx(1)">Open ${d.tabs[1]} →</button>`:''}</div>${extraPanels}`;
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('main').classList.add('shifted');
+}
+function openCase(id){const d=cases[id];if(d)renderDrawer(d,false);}
+function openHelper(id){const d=helpers[id];if(d)renderDrawer(d,true);}
+</script>
+</body>
+</html>
